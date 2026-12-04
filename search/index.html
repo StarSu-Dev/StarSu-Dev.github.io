@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поиск</title>
+<meta name="description" content="Русский справочник по Starfinder 1e: классы, расы, темы, черты, снаряжение, заклинания и правила.">
+<link rel="canonical" href="/search">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Поиск">
+<meta property="og:type" content="article">
+<meta property="og:url" content="/search">
+<link rel="stylesheet" href="/style.css?v=0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>★</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">StarSu</a>
+  <nav class="topnav">
+    <a href="/search" aria-label="Поиск">🔍</a>
+    <button id="theme-toggle" type="button" aria-label="Сменить тему">🌓</button>
+  </nav>
+</header>
+<main>
+<nav class="crumbs"><a href="/">Главная</a> › <span>Поиск</span></nav>
+<form class="searchbox" action="/search"><input type="search" name="q" id="q" autocomplete="off" aria-label="Поиск"><button type="submit">Найти</button></form>
+<div id="results" aria-live="polite"></div>
+<script src="/search-static.js" defer></script>
+</main>
+<footer class="footer">
+  <p>Материалы на основе Starfinder (Paizo Inc.) по Правилам сообщества. Перевод и оформление — участники проекта.</p>
+  <p><a href="/contributors">Участники</a></p>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>
