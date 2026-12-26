@@ -15,16 +15,19 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="/">StarSu</a>
+  <a class="brand" href="/">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10Z"/></svg>
+    <span>StarSu</span>
+  </a>
   <nav class="topnav">
-    <a href="/search" aria-label="Поиск">🔍</a>
-    <button id="theme-toggle" type="button" aria-label="Сменить тему">🌓</button>
+    <a href="/search" aria-label="Поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+    <button id="theme-toggle" type="button" aria-label="Сменить тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg></button>
   </nav>
 </header>
 <main>
 <nav class="crumbs"><a href="/">Главная</a> › <a href="/spells/">Заклинания</a> › <span>Замешательсто</span></nav>
 <article class="entity" data-type="spell" data-entity="156">
-<header><h1>Замешательсто</h1></header>
+<header class="entity-head"><p class="kicker">Заклинание</p><h1>Замешательсто</h1></header>
 <p data-block-id="3408">Школа: очарование [принуждение, разум].<br>Время сотворения: 1 основное действие.<br>Дистанция: средняя (100 футов + 10 футов за 1 УЗ).<br>Область: взрыв радиусом 15 футов.<br>Длит.: 1 раунд за 1 УЗ.<br>Испытание: Воли отменяет.<br>Устойчивость к магии: да.</p>
 <p data-block-id="3409">Это заклинание приводит всех существ в области действия в замешательство, заставляя совершать странные поступки. Если на существо в замешательстве кто-либо нападает, то оно атакует напавших в свой следующий ход, если к тому времени всё ещё находится в замешательстве. Персонаж в замешательстве проводит внеочередные атаки только по тем, кто в данный момент считает противником (либо потому, что так выпало на d%, либо потому, что был ими недавно атакован). В начале хода каждого из замедленных (которых не атаковали) бросайте d% и сверьтесь с приведённой ниже таблицей, чтобы определить, чем существо занято в этот раунд.</p>
 <div class="table-wrap" data-block-id="3410"><table><tr><th scope="col" data-cell-id="1346">d%</th><th scope="col" data-cell-id="1347">ПОВЕДЕНИЕ</th></tr><tr><td scope="row" data-cell-id="1348">1–25</td><td data-cell-id="1349">Действует нормально.</td></tr><tr><td scope="row" data-cell-id="1350">26–50</td><td data-cell-id="1351">Ничего не делает, только бессвязно бормочет.</td></tr><tr><td scope="row" data-cell-id="1352">51–75</td><td data-cell-id="1353">Наносит себе урон (1d8 + модификатор Силы) предметом, который держит в руке.</td></tr><tr><td scope="row" data-cell-id="1354">76–100</td><td data-cell-id="1355">Атакует ближайшее существо.</td></tr></table></div>

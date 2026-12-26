@@ -15,16 +15,23 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="/">StarSu</a>
+  <a class="brand" href="/">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10Z"/></svg>
+    <span>StarSu</span>
+  </a>
   <nav class="topnav">
-    <a href="/search" aria-label="Поиск">🔍</a>
-    <button id="theme-toggle" type="button" aria-label="Сменить тему">🌓</button>
+    <a href="/search" aria-label="Поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+    <button id="theme-toggle" type="button" aria-label="Сменить тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg></button>
   </nav>
 </header>
 <main>
-<section class="hero"><h1>Справочник Starfinder</h1>
-<form class="searchbox" action="/search"><input type="search" name="q" placeholder="Поиск по справочнику…" autocomplete="off" aria-label="Поиск"><button type="submit">Найти</button></form></section>
-<section class="tiles"><a class="tile" href="/classes/"><span class="tile-title">Классы</span><span class="tile-n">8</span></a>
+<section class="hero">
+<p class="kicker">Starfinder 1e</p>
+<h1>Справочник Starfinder</h1>
+<p class="lead">Классы, расы, темы, черты, снаряжение, заклинания и правила — в одном месте.</p>
+<form class="searchbox" action="/search"><input type="search" name="q" placeholder="Поиск по справочнику…" autocomplete="off" aria-label="Поиск"><button type="submit">Найти</button></form>
+</section>
+<section class="tiles" aria-label="Разделы справочника"><a class="tile" href="/classes/"><span class="tile-title">Классы</span><span class="tile-n">8</span></a>
 <a class="tile" href="/races/"><span class="tile-title">Расы</span><span class="tile-n">32</span></a>
 <a class="tile" href="/themes/"><span class="tile-title">Темы</span><span class="tile-n">10</span></a>
 <a class="tile" href="/feats/"><span class="tile-title">Черты</span><span class="tile-n">97</span></a>
