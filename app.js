@@ -50,9 +50,15 @@
     const items = data.items;
     const norm = (s) => s.toLowerCase().replace(/ё/g, "е");
     const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const itemHtml = (it) => data.withThumbs
-      ? `<li><a class="entity-card" href="/${data.route}/${escHtml(it.slug)}">${it.img ? `<img class="thumb" src="${escHtml(it.img)}" alt="" loading="lazy" decoding="async">` : `<span class="thumb thumb-empty" aria-hidden="true">${escHtml(it.title.slice(0, 1).toUpperCase())}</span>`}<span class="entity-card-body"><span class="entity-name">${escHtml(it.title)}</span>${it.meta ? `<span class="muted">${escHtml(it.meta)}</span>` : ""}</span></a></li>`
-      : `<li><a href="/${data.route}/${escHtml(it.slug)}">${escHtml(it.title)}</a>${it.meta ? ` <span class="muted">${escHtml(it.meta)}</span>` : ""}</li>`;
+    const itemHtml = (it) => {
+      const thumb = it.img
+        ? `<img class="thumb" src="${escHtml(it.img)}" alt="" loading="lazy" decoding="async">`
+        : `<span class="thumb thumb-empty" aria-hidden="true">${escHtml(it.title.slice(0, 1).toUpperCase())}</span>`;
+      const badge = it.sourceCode ? `<span class="source-badge" title="${escHtml(it.sourceTitle ?? it.sourceCode)}">${escHtml(it.sourceCode)}</span>` : "";
+      return data.withThumbs
+        ? `<li><a class="entity-card" href="/${data.route}/${escHtml(it.slug)}"><span class="thumb-wrap">${thumb}${badge}</span><span class="entity-card-body"><span class="entity-name">${escHtml(it.title)}</span>${it.titleEn ? `<span class="entity-name-en muted">${escHtml(it.titleEn)}</span>` : ""}${it.meta ? `<span class="muted">${escHtml(it.meta)}</span>` : ""}</span></a></li>`
+        : `<li><a href="/${data.route}/${escHtml(it.slug)}">${escHtml(it.title)}</a>${it.titleEn ? ` <span class="muted">${escHtml(it.titleEn)}</span>` : ""}${it.meta ? ` <span class="muted">${escHtml(it.meta)}</span>` : ""}</li>`;
+    };
     const render = () => {
       const params = new URLSearchParams(location.search);
       const q = norm((params.get("q") ?? "").trim());
@@ -62,15 +68,25 @@
         return active.every(([key, val]) => it.values[key]?.some((v) => norm(v) === norm(val)));
       });
       list.innerHTML = shown.map(itemHtml).join("") || '<li class="muted">Ничего не найдено.</li>';
-      // Синхронизируем поля формы с адресом (FR-10).
+      // Синхронизируем поля формы и вкладки с адресом (FR-10).
       const form = list.closest("article, main, body").querySelector(".section-filters") ?? document.querySelector(".section-filters");
       if (form) {
         const qi = form.querySelector('input[name="q"]');
         if (qi && qi.value !== (params.get("q") ?? "")) qi.value = params.get("q") ?? "";
-        data.filters.forEach((f) => { const sel = form.querySelector(`select[data-filter="${f.key}"]`); if (sel && sel.value !== (params.get(f.key) ?? "")) sel.value = params.get(f.key) ?? ""; });
+        data.filters.forEach((f) => {
+          const val = params.get(f.key) ?? "";
+          const sel = form.querySelector(`select[data-filter="${f.key}"]`);
+          if (sel && sel.value !== val) sel.value = val;
+          $$(`.filter-tabs[data-filter="${f.key}"] .filter-chip`).forEach((chip) => {
+            if (chip.dataset.filterValue === val) chip.setAttribute("aria-current", "true");
+            else chip.removeAttribute("aria-current");
+          });
+        });
       }
     };
-    // Правка адреса из полей формы — без перезагрузки.
+    // Активный фильтр из вкладок-источников.
+    const activeChip = (key) => $(`.filter-tabs[data-filter="${key}"] .filter-chip[aria-current="true"]`)?.dataset.filterValue ?? "";
+    // Правка адреса из полей формы и вкладок — без перезагрузки.
     const form = document.querySelector(".section-filters");
     if (form) {
       form.addEventListener("submit", (e) => { e.preventDefault(); syncUrl(); });
@@ -79,7 +95,11 @@
         const params = new URLSearchParams();
         const qi = form.querySelector('input[name="q"]');
         if (qi && qi.value.trim()) params.set("q", qi.value.trim());
-        data.filters.forEach((f) => { const sel = form.querySelector(`select[data-filter="${f.key}"]`); if (sel && sel.value) params.set(f.key, sel.value); });
+        data.filters.forEach((f) => {
+          const sel = form.querySelector(`select[data-filter="${f.key}"]`);
+          const val = sel ? sel.value : activeChip(f.key);
+          if (val) params.set(f.key, val);
+        });
         const qs = params.toString();
         history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
         render();
@@ -87,6 +107,23 @@
       form.addEventListener("input", syncUrl);
       $$("select", form).forEach((sel) => sel.addEventListener("change", syncUrl));
     }
+    $$(".filter-tabs .filter-chip").forEach((chip) => chip.addEventListener("click", (e) => {
+      e.preventDefault();
+      const tabs = chip.closest(".filter-tabs");
+      $$(".filter-chip", tabs).forEach((c) => c.removeAttribute("aria-current"));
+      chip.setAttribute("aria-current", "true");
+      const params = new URLSearchParams();
+      const qi = form?.querySelector('input[name="q"]');
+      if (qi && qi.value.trim()) params.set("q", qi.value.trim());
+      data.filters.forEach((f) => {
+        const sel = form?.querySelector(`select[data-filter="${f.key}"]`);
+        const val = sel ? sel.value : activeChip(f.key);
+        if (val) params.set(f.key, val);
+      });
+      const qs = params.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+      render();
+    }));
     window.addEventListener("popstate", render);
     render();
   }
