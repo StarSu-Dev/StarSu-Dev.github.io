@@ -1,3 +1,5 @@
 # StarSu — русский справочник по Starfinder 1e
 
-Статическая публикация: собирается экспортом из репозитория [starsu-site](https://github.com/StarSu-Dev/starsu-site) (Node.js + SQLite версия) и выкладывается на https://starsu-dev.github.io/
+Статическая публикация: собирается экспортом из репозитория [SF1_beta](https://github.com/StarSu-Dev/SF1_beta) (`starsu-app`) и выкладывается на https://starsu-dev.github.io/
+
+Не редактируйте файлы этого репозитория вручную — они перезаписываются при публикации.

@@ -111,4 +111,113 @@
       }, 200);
     });
   }
+  // Правки читателей: ✎ у блока и всплывающая кнопка при выделении текста.
+  const editDialog = $("#edit-dialog");
+  if (editDialog) {
+    const form = $("#edit-form");
+    const statusEl = $("#edit-status");
+    const targetEl = $("#edit-target");
+    const textarea = form.elements.proposedText;
+    let target = null;
+    let openedAt = 0;
+    const openEditor = async (kind, id) => {
+      try {
+        const res = await fetch(`/api/target?kind=${encodeURIComponent(kind)}&id=${encodeURIComponent(id)}`);
+        const data = await res.json();
+        if (!res.ok) { alert(data.error ?? "Не удалось загрузить текст."); return; }
+        target = { kind, id };
+        openedAt = Date.now();
+        form.reset();
+        statusEl.textContent = "";
+        statusEl.className = "muted";
+        textarea.value = data.text;
+        targetEl.textContent = kind === "cell" ? "Ячейка таблицы" : "Блок текста";
+        editDialog.showModal();
+        textarea.focus();
+      } catch { alert("Сервер недоступен."); }
+    };
+    $$(".edit[data-kind][data-id]").forEach((btn) => btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      openEditor(btn.dataset.kind, btn.dataset.id);
+    }));
+    $("#edit-cancel")?.addEventListener("click", () => editDialog.close());
+    editDialog.addEventListener("close", () => { target = null; });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!target) return;
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const res = await fetch("/api/suggest", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            targetKind: target.kind,
+            targetId: Number(target.id),
+            type: form.elements.type.value,
+            proposedText: textarea.value,
+            comment: form.elements.comment.value,
+            authorName: form.elements.authorName.value,
+            contact: form.elements.contact.value,
+            creditOk: form.elements.creditOk.checked,
+            elapsedMs: Date.now() - openedAt,
+            honeypot: form.elements.website.value,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          statusEl.textContent = data.error ?? "Не удалось отправить правку.";
+          statusEl.className = "err";
+          return;
+        }
+        statusEl.className = "ok";
+        statusEl.textContent = "Правка отправлена. ";
+        const link = document.createElement("a");
+        link.href = "/suggestion/" + data.token;
+        link.textContent = "Следить за статусом";
+        statusEl.append(link);
+      } catch {
+        statusEl.textContent = "Не удалось связаться с сервером.";
+        statusEl.className = "err";
+      } finally { submit.disabled = false; }
+    });
+
+    const pop = document.createElement("button");
+    pop.type = "button";
+    pop.className = "sel-edit";
+    pop.textContent = "✎ Предложить правку";
+    pop.hidden = true;
+    document.body.append(pop);
+    let popTarget = null;
+    const hidePop = () => { pop.hidden = true; popTarget = null; };
+    const showPop = () => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount || !sel.toString().trim()) return hidePop();
+      const node = sel.anchorNode && sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode?.parentElement;
+      if (!node || !node.closest("article.entity") || node.closest("dialog")) return hidePop();
+      const cell = node.closest("[data-cell-id]");
+      const block = cell ? null : node.closest("[data-block-id]");
+      popTarget = cell ? { kind: "cell", id: cell.dataset.cellId } : block ? { kind: "block", id: block.dataset.blockId } : null;
+      if (!popTarget || !popTarget.id) return hidePop();
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+      pop.hidden = false;
+      const left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, rect.left + rect.width / 2 - pop.offsetWidth / 2));
+      const above = rect.bottom + pop.offsetHeight + 12 > window.innerHeight;
+      pop.style.left = left + "px";
+      pop.style.top = Math.max(8, above ? rect.top - pop.offsetHeight - 8 : rect.bottom + 8) + "px";
+    };
+    let selTimer;
+    const onSelection = () => { clearTimeout(selTimer); selTimer = setTimeout(showPop, 120); };
+    document.addEventListener("selectionchange", onSelection);
+    document.addEventListener("mouseup", onSelection);
+    document.addEventListener("touchend", onSelection);
+    document.addEventListener("scroll", hidePop, { passive: true });
+    pop.addEventListener("pointerdown", (e) => e.preventDefault());
+    pop.addEventListener("click", () => {
+      const t = popTarget;
+      hidePop();
+      window.getSelection()?.removeAllRanges();
+      if (t) openEditor(t.kind, t.id);
+    });
+  }
 })();
