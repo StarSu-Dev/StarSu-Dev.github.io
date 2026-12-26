@@ -49,6 +49,10 @@
     const data = JSON.parse(sectionData.textContent);
     const items = data.items;
     const norm = (s) => s.toLowerCase().replace(/ё/g, "е");
+    const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const itemHtml = (it) => data.withThumbs
+      ? `<li><a class="entity-card" href="/${data.route}/${escHtml(it.slug)}">${it.img ? `<img class="thumb" src="${escHtml(it.img)}" alt="" loading="lazy" decoding="async">` : `<span class="thumb thumb-empty" aria-hidden="true">${escHtml(it.title.slice(0, 1).toUpperCase())}</span>`}<span class="entity-card-body"><span class="entity-name">${escHtml(it.title)}</span>${it.meta ? `<span class="muted">${escHtml(it.meta)}</span>` : ""}</span></a></li>`
+      : `<li><a href="/${data.route}/${escHtml(it.slug)}">${escHtml(it.title)}</a>${it.meta ? ` <span class="muted">${escHtml(it.meta)}</span>` : ""}</li>`;
     const render = () => {
       const params = new URLSearchParams(location.search);
       const q = norm((params.get("q") ?? "").trim());
@@ -57,8 +61,7 @@
         if (q && !norm(it.title).includes(q) && !(it.meta && norm(it.meta).includes(q))) return false;
         return active.every(([key, val]) => it.values[key]?.some((v) => norm(v) === norm(val)));
       });
-      list.innerHTML = shown.map((it) =>
-        `<li><a href="/${data.route}/${it.slug}">${it.title}</a>${it.meta ? ` <span class="muted">${it.meta}</span>` : ""}</li>`).join("") || '<li class="muted">Ничего не найдено.</li>';
+      list.innerHTML = shown.map(itemHtml).join("") || '<li class="muted">Ничего не найдено.</li>';
       // Синхронизируем поля формы с адресом (FR-10).
       const form = list.closest("article, main, body").querySelector(".section-filters") ?? document.querySelector(".section-filters");
       if (form) {
