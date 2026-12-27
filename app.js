@@ -158,9 +158,29 @@
     const statusEl = $("#edit-status");
     const targetEl = $("#edit-target");
     const textarea = form.elements.proposedText;
+    const cfgEl = $("#edit-config");
+    const editCfg = cfgEl ? JSON.parse(cfgEl.textContent) : null;
+    const targetsEl = $("#edit-targets");
+    const editTargets = targetsEl ? JSON.parse(targetsEl.textContent) : {};
+    const githubMode = editCfg?.mode === "github";
     let target = null;
     let openedAt = 0;
     const openEditor = async (kind, id) => {
+      $("#edit-fallback")?.remove();
+      if (githubMode) {
+        const text = editTargets[`${kind}:${id}`];
+        if (text === undefined) { alert("Не удалось загрузить текст."); return; }
+        target = { kind, id, base: text };
+        openedAt = Date.now();
+        form.reset();
+        statusEl.textContent = "";
+        statusEl.className = "muted";
+        textarea.value = text;
+        targetEl.textContent = (kind === "cell" ? "Ячейка таблицы" : "Блок текста") + " · черновик на GitHub";
+        editDialog.showModal();
+        textarea.focus();
+        return;
+      }
       try {
         const res = await fetch(`/api/target?kind=${encodeURIComponent(kind)}&id=${encodeURIComponent(id)}`);
         const data = await res.json();
@@ -186,6 +206,66 @@
       e.preventDefault();
       if (!target) return;
       const submit = form.querySelector('button[type="submit"]');
+      if (githubMode) {
+        if (form.elements.website.value) { statusEl.textContent = "Заявка отклонена."; statusEl.className = "err"; return; }
+        if (Date.now() - openedAt < 3000) { statusEl.textContent = "Слишком быстро: заполните форму ещё раз."; statusEl.className = "err"; return; }
+        const proposed = textarea.value.trim();
+        if (!proposed || proposed === target.base.trim()) { statusEl.textContent = "Текст не изменён — нечего отправлять."; statusEl.className = "err"; return; }
+        if (proposed.length > target.base.length * 2 + 500) { statusEl.textContent = "Изменение слишком крупное — разбейте его на части."; statusEl.className = "err"; return; }
+        const typeLabel = form.elements.type.selectedOptions[0]?.textContent?.trim() || form.elements.type.value;
+        const pageUrl = location.origin + (editCfg.entityPath || location.pathname);
+        const fence = (s) => {
+          const runs = s.match(/`+/g) || [];
+          const ticks = "`".repeat(Math.max(3, ...runs.map((r) => r.length + 1)));
+          return `${ticks}\n${s}\n${ticks}`;
+        };
+        const lines = [
+          `**Страница:** ${pageUrl}`,
+          `**Тип правки:** ${typeLabel}`,
+          `**Объект:** ${target.kind === "cell" ? "ячейка таблицы" : "блок"} \`${target.kind}:${target.id}\``,
+        ];
+        const comment = form.elements.comment.value.trim();
+        if (comment) lines.push(`**Комментарий:** ${comment}`);
+        const name = form.elements.authorName.value.trim();
+        if (name) lines.push(`**Автор:** ${name}${form.elements.creditOk.checked ? " (можно указать на странице «Участники»)" : ""}`);
+        const contact = form.elements.contact.value.trim();
+        if (contact) lines.push(`**Контакт:** ${contact}`);
+        lines.push("", "### Было", fence(target.base), "", "### Предлагается", fence(proposed));
+        const body = lines.join("\n");
+        const title = `Правка: ${editCfg.entityTitle} — ${typeLabel}`;
+        const newIssue = `https://github.com/${editCfg.repo}/issues/new`;
+        const fullUrl = `${newIssue}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+        const link = document.createElement("a");
+        link.target = "_blank";
+        link.rel = "noopener";
+        if (fullUrl.length <= 7500) {
+          window.open(fullUrl, "_blank", "noopener");
+          link.href = fullUrl;
+          link.textContent = "Открыть ещё раз";
+          statusEl.className = "ok";
+          statusEl.textContent = "Открыт черновик на GitHub — проверьте текст и нажмите «Create issue». ";
+          statusEl.append(link);
+        } else {
+          const shortUrl = `${newIssue}?title=${encodeURIComponent(title)}`;
+          window.open(shortUrl, "_blank", "noopener");
+          link.href = shortUrl;
+          link.textContent = "Открыть GitHub";
+          let copied = false;
+          try { await navigator.clipboard.writeText(body); copied = true; } catch { /* буфер недоступен */ }
+          const fb = document.createElement("textarea");
+          fb.id = "edit-fallback";
+          fb.rows = 6;
+          fb.readOnly = true;
+          fb.value = body;
+          statusEl.after(fb);
+          statusEl.className = copied ? "ok" : "err";
+          statusEl.textContent = copied
+            ? "Текст правки слишком длинный для ссылки — он скопирован в буфер обмена. Вставьте его в описание обращения на GitHub. "
+            : "Текст правки слишком длинный для ссылки — скопируйте его из поля ниже и вставьте в описание обращения на GitHub. ";
+          statusEl.append(link);
+        }
+        return;
+      }
       submit.disabled = true;
       try {
         const res = await fetch("/api/suggest", {
