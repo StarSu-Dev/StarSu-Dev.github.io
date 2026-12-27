@@ -296,6 +296,30 @@ mark { background: var(--accent-soft); color: var(--fg); padding: 0 .15em; borde
 .diff ins { background: color-mix(in srgb, var(--ok) 18%, transparent); text-decoration: none; }
 .diff p { white-space: pre-wrap; }
 
+/* Статическая админка */
+.admin-app { max-width: 56rem; }
+.admin-bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; margin: .4rem 0 1rem; }
+.admin-bar .edit-actions { margin: 0; }
+.admin-app .edit-actions { margin-top: .65rem; }
+.admin-app .button-link {
+  display: inline-flex; align-items: center; padding: .5rem .95rem; min-height: 44px; border: 1px solid var(--line);
+  border-radius: .55rem; background: var(--card); color: var(--fg); text-decoration: none; font-size: .92rem; font-weight: 550;
+}
+.admin-app .button-link:hover { border-color: var(--accent); color: var(--fg); }
+.admin-login { max-width: 34rem; }
+.admin-login .admin-form { margin: .7rem 0; }
+.admin-app .ok { color: var(--ok); }
+.admin-app .err { color: var(--broken); }
+.admin-app .suggestion-card pre { margin: .35rem 0 .7rem; }
+.admin-edit { margin-top: .7rem; }
+.admin-edit[hidden] { display: none; }
+.admin-edit label { display: flex; flex-direction: column; gap: .25rem; font-size: .88rem; color: var(--muted); }
+.admin-edit textarea {
+  font: inherit; font-size: 16px; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: .5rem;
+  background: var(--bg); color: var(--fg); width: 100%;
+}
+.admin-edit textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+
 /* Подвал */
 .footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .84rem; line-height: 1.6; }
 .footer p { margin: .35rem 0; }
