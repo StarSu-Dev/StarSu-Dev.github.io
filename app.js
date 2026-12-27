@@ -162,7 +162,10 @@
     const editCfg = cfgEl ? JSON.parse(cfgEl.textContent) : null;
     const targetsEl = $("#edit-targets");
     const editTargets = targetsEl ? JSON.parse(targetsEl.textContent) : {};
-    const githubMode = editCfg?.mode === "github";
+    const editMode = editCfg?.mode;
+    const githubMode = editMode === "github";
+    const apiMode = editMode === "api";
+    const staticMode = githubMode || apiMode;
     let target = null;
     let openedAt = 0;
     // Панель форматирования текста: обёртки для поддерживаемой разметки и вставка ссылок.
@@ -261,7 +264,7 @@
     const openEditor = async (kind, id) => {
       $("#edit-fallback")?.remove();
       closeLinkPanel();
-      if (githubMode) {
+      if (staticMode) {
         const text = editTargets[`${kind}:${id}`];
         if (text === undefined) { alert("Не удалось загрузить текст."); return; }
         target = { kind, id, base: text };
@@ -270,7 +273,7 @@
         statusEl.textContent = "";
         statusEl.className = "muted";
         textarea.value = text;
-        targetEl.textContent = (kind === "cell" ? "Ячейка таблицы" : "Блок текста") + " · черновик на GitHub";
+        targetEl.textContent = (kind === "cell" ? "Ячейка таблицы" : "Блок текста") + (githubMode ? " · черновик на GitHub" : "");
         editDialog.showModal();
         textarea.focus();
         return;
@@ -300,12 +303,50 @@
       e.preventDefault();
       if (!target) return;
       const submit = form.querySelector('button[type="submit"]');
-      if (githubMode) {
+      if (staticMode) {
         if (form.elements.website.value) { statusEl.textContent = "Заявка отклонена."; statusEl.className = "err"; return; }
         if (Date.now() - openedAt < 3000) { statusEl.textContent = "Слишком быстро: заполните форму ещё раз."; statusEl.className = "err"; return; }
         const proposed = textarea.value.trim();
         if (!proposed || proposed === target.base.trim()) { statusEl.textContent = "Текст не изменён — нечего отправлять."; statusEl.className = "err"; return; }
         if (proposed.length > target.base.length * 2 + 500) { statusEl.textContent = "Изменение слишком крупное — разбейте его на части."; statusEl.className = "err"; return; }
+        if ((proposed.match(/\[\[/g) || []).length > 30) { statusEl.textContent = "Слишком много ссылок в тексте."; statusEl.className = "err"; return; }
+        if (apiMode) {
+          if (!editCfg.apiUrl) { statusEl.textContent = "Отправка правок временно недоступна."; statusEl.className = "err"; return; }
+          submit.disabled = true;
+          try {
+            const res = await fetch(`${editCfg.apiUrl.replace(/\/+$/, "")}/api/suggest`, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                targetKind: target.kind,
+                targetId: Number(target.id),
+                type: form.elements.type.value,
+                baseText: target.base,
+                proposedText: proposed,
+                comment: form.elements.comment.value.trim(),
+                authorName: form.elements.authorName.value.trim(),
+                contact: form.elements.contact.value.trim(),
+                creditOk: form.elements.creditOk.checked,
+                entityTitle: editCfg.entityTitle,
+                entityPath: editCfg.entityPath,
+                elapsedMs: Date.now() - openedAt,
+                honeypot: form.elements.website.value,
+              }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              statusEl.textContent = data.error ?? "Не удалось отправить правку.";
+              statusEl.className = "err";
+              return;
+            }
+            statusEl.className = "ok";
+            statusEl.textContent = `Правка №${data.id} отправлена модератору на проверку. Спасибо!`;
+          } catch {
+            statusEl.textContent = "Не удалось связаться с сервером правок.";
+            statusEl.className = "err";
+          } finally { submit.disabled = false; }
+          return;
+        }
         const typeLabel = form.elements.type.selectedOptions[0]?.textContent?.trim() || form.elements.type.value;
         const pageUrl = location.origin + (editCfg.entityPath || location.pathname);
         const fence = (s) => {
