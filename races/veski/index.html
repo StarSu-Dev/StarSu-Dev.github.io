@@ -74,7 +74,26 @@
 <h2>Предложить правку</h2>
 <p class="muted" id="edit-target"></p>
 <p class="muted">На этой версии сайта правка откроется черновиком обращения на GitHub — понадобится вход в аккаунт GitHub.</p>
-<label>Текст<textarea name="proposedText" rows="8" required></textarea></label>
+<div class="edit-text">
+<label for="edit-proposed-text">Текст</label>
+<div id="edit-toolbar" class="edit-toolbar" role="toolbar" aria-label="Форматирование текста">
+<button type="button" data-format="bold" title="Жирный"><strong>Ж</strong></button>
+<button type="button" data-format="italic" title="Курсив"><em>К</em></button>
+<button type="button" data-format="code" title="Код">Код</button>
+<button type="button" data-format="strike" title="Зачёркнутый"><s>А</s></button>
+<button type="button" data-format="sup" title="Верхний индекс">x<sup>2</sup></button>
+<button type="button" data-format="sub" title="Нижний индекс">x<sub>2</sub></button>
+<button type="button" data-link="external" title="Обычная ссылка">Ссылка</button>
+<button type="button" data-link="wiki" title="Ссылка на другую запись справочника">Ссылка на запись</button>
+</div>
+<textarea id="edit-proposed-text" name="proposedText" rows="8" required></textarea>
+<div id="edit-link-panel" class="edit-link-panel" hidden>
+<label><span id="edit-link-target-label">Адрес</span><input id="edit-link-target" autocomplete="off"></label>
+<label>Подпись<input id="edit-link-label" autocomplete="off"></label>
+<p id="edit-link-status" class="err" aria-live="polite"></p>
+<div class="edit-actions"><button type="button" id="edit-link-insert" class="primary">Вставить</button><button type="button" id="edit-link-cancel">Отмена</button></div>
+</div>
+</div>
 <label>Тип правки<select name="type"><option value="inaccuracy">Неточность</option><option value="hint">Подсказка</option><option value="link">Ссылка</option><option value="anchor">Якорная ссылка</option><option value="style">Стиль</option></select></label>
 <label>Комментарий (необязательно)<textarea name="comment" rows="2" maxlength="1000"></textarea></label>
 <label>Ваше имя (необязательно)<input name="authorName" maxlength="60" autocomplete="name"></label>

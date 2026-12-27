@@ -165,8 +165,102 @@
     const githubMode = editCfg?.mode === "github";
     let target = null;
     let openedAt = 0;
+    // Панель форматирования текста: обёртки для поддерживаемой разметки и вставка ссылок.
+    const toolbar = $("#edit-toolbar");
+    const linkPanel = $("#edit-link-panel");
+    const linkTargetInput = $("#edit-link-target");
+    const linkLabelInput = $("#edit-link-label");
+    const linkTargetLabel = $("#edit-link-target-label");
+    const linkStatus = $("#edit-link-status");
+    const FORMATS = {
+      bold: ["**", "**"], italic: ["*", "*"], code: ["`", "`"],
+      strike: ["~~", "~~"], sup: ["^", "^"], sub: ["~", "~"],
+    };
+    let linkRange = null;
+    let linkMode = "";
+    const wrapSelection = (before, after) => {
+      const start = textarea.selectionStart, end = textarea.selectionEnd;
+      const value = textarea.value;
+      if (start >= before.length && value.slice(start - before.length, start) === before
+        && value.slice(end, end + after.length) === after) {
+        const inner = value.slice(start, end);
+        textarea.setRangeText(inner, start - before.length, end + after.length, "end");
+        textarea.focus();
+        textarea.setSelectionRange(start - before.length, start - before.length + inner.length);
+        return;
+      }
+      const selected = value.slice(start, end);
+      textarea.setRangeText(before + selected + after, start, end, "end");
+      textarea.focus();
+      if (selected) textarea.setSelectionRange(start + before.length, start + before.length + selected.length);
+      else textarea.setSelectionRange(start + before.length, start + before.length);
+    };
+    const closeLinkPanel = () => {
+      if (!linkPanel) return;
+      linkPanel.hidden = true;
+      linkStatus.textContent = "";
+      linkRange = null;
+    };
+    const openLinkPanel = (mode) => {
+      linkMode = mode;
+      linkRange = { start: textarea.selectionStart, end: textarea.selectionEnd };
+      const selected = textarea.value.slice(linkRange.start, linkRange.end).trim();
+      linkTargetLabel.textContent = mode === "wiki" ? "Запись" : "Адрес";
+      linkTargetInput.placeholder = mode === "wiki" ? "Название записи или rules/slug" : "https://example.com";
+      linkTargetInput.value = "";
+      linkLabelInput.value = selected;
+      linkStatus.textContent = "";
+      linkPanel.hidden = false;
+      linkTargetInput.focus();
+    };
+    const insertLink = () => {
+      if (!linkRange) return;
+      let value = linkTargetInput.value.trim();
+      const label = linkLabelInput.value.replace(/\]/g, "").trim();
+      if (!value) {
+        linkStatus.textContent = linkMode === "wiki" ? "Укажите запись." : "Укажите адрес.";
+        linkTargetInput.focus();
+        return;
+      }
+      let text;
+      if (linkMode === "wiki") {
+        value = value.replace(/[\]|]/g, "").trim();
+        if (!value) { linkStatus.textContent = "Некорректная цель ссылки."; linkTargetInput.focus(); return; }
+        text = label ? `[[${value}|${label}]]` : `[[${value}]]`;
+      } else {
+        if (!/^(https?:|mailto:|\/|#)/i.test(value)) value = "https://" + value;
+        if (/\s/.test(value)) { linkStatus.textContent = "В адресе не должно быть пробелов."; linkTargetInput.focus(); return; }
+        text = `[${label || value}](${value})`;
+      }
+      const pos = linkRange.start + text.length;
+      textarea.setRangeText(text, linkRange.start, linkRange.end, "end");
+      textarea.focus();
+      textarea.setSelectionRange(pos, pos);
+      closeLinkPanel();
+    };
+    $$("button[data-format]", toolbar ?? editDialog).forEach((btn) => {
+      btn.addEventListener("mousedown", (e) => e.preventDefault());
+      btn.addEventListener("click", () => {
+        const f = FORMATS[btn.dataset.format];
+        if (f) wrapSelection(f[0], f[1]);
+      });
+    });
+    $$("button[data-link]", toolbar ?? editDialog).forEach((btn) => {
+      btn.addEventListener("mousedown", (e) => e.preventDefault());
+      btn.addEventListener("click", () => openLinkPanel(btn.dataset.link));
+    });
+    $("#edit-link-insert")?.addEventListener("click", insertLink);
+    $("#edit-link-cancel")?.addEventListener("click", () => { closeLinkPanel(); textarea.focus(); });
+    linkPanel?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); insertLink(); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeLinkPanel(); textarea.focus(); }
+    });
+    editDialog.addEventListener("cancel", (e) => {
+      if (linkPanel && !linkPanel.hidden) { e.preventDefault(); closeLinkPanel(); textarea.focus(); }
+    });
     const openEditor = async (kind, id) => {
       $("#edit-fallback")?.remove();
+      closeLinkPanel();
       if (githubMode) {
         const text = editTargets[`${kind}:${id}`];
         if (text === undefined) { alert("Не удалось загрузить текст."); return; }
@@ -201,7 +295,7 @@
       openEditor(btn.dataset.kind, btn.dataset.id);
     }));
     $("#edit-cancel")?.addEventListener("click", () => editDialog.close());
-    editDialog.addEventListener("close", () => { target = null; });
+    editDialog.addEventListener("close", () => { target = null; closeLinkPanel(); });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!target) return;
