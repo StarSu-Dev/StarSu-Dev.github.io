@@ -469,6 +469,7 @@
     let stats = computeStats(state);
     state = stats.state;
     let persistTimer = null;
+    let activeCompartment = "hull";
 
     function loadInitialState() {
       if (location.hash.startsWith("#s=")) {
@@ -497,12 +498,18 @@
       persistTimer = setTimeout(persistNow, 250);
     }
 
+    const cssEscape = (value) => (globalThis.CSS && typeof CSS.escape === "function"
+      ? CSS.escape(value)
+      : String(value).replace(/["\\]/g, "\\$&"));
+
     function captureFocus() {
       const el = document.activeElement;
       if (!el || !root.contains(el)) return null;
       let selector = null;
-      if (el.dataset.field) selector = `[data-field="${el.dataset.field}"]`;
-      else if (el.dataset.slot) selector = `[data-slot="${CSS.escape(el.dataset.slot)}"]`;
+      if (el.dataset.hotspot) selector = `[data-hotspot="${cssEscape(el.dataset.hotspot)}"]`;
+      else if (el.dataset.tab) selector = `[data-tab="${cssEscape(el.dataset.tab)}"]`;
+      else if (el.dataset.field) selector = `[data-field="${cssEscape(el.dataset.field)}"]`;
+      else if (el.dataset.slot) selector = `[data-slot="${cssEscape(el.dataset.slot)}"]`;
       else if (el.dataset.action && el.dataset.bay) selector = `[data-action="${el.dataset.action}"][data-bay="${el.dataset.bay}"]`;
       if (!selector) return null;
       const pos = typeof el.selectionStart === "number" ? { start: el.selectionStart, end: el.selectionEnd } : null;
@@ -573,111 +580,250 @@
 <select data-slot="${esc(slot.key)}"><option value="">— пусто —</option>${groups}</select>${details}</label>`;
     }
 
-    function renderForm(s, st) {
+    const STATUS_LABELS = { ok: "В норме", warn: "Внимание", error: "Ошибка" };
+    const WEAPON_COMPARTMENT_META = {
+      nose: { title: "Носовой орудийный отсек", subtitle: "Носовые орудия", short: "Нос" },
+      aft: { title: "Кормовой орудийный отсек", subtitle: "Кормовые орудия", short: "Корма" },
+      turret: { title: "Турельный отсек", subtitle: "Турели", short: "Турели" },
+      port: { title: "Орудийный отсек левого борта", subtitle: "Левый борт", short: "Левый борт" },
+      starboard: { title: "Орудийный отсек правого борта", subtitle: "Правый борт", short: "Правый борт" },
+    };
+    const WEAPON_MARKER_POS = {
+      nose: { x: 92, y: 36 },
+      aft: { x: 9, y: 68 },
+      turret: { x: 66, y: 15 },
+      port: { x: 51, y: 15 },
+      starboard: { x: 49, y: 83 },
+    };
+
+    function issuesForCompartment(id, s) {
+      if (id === "hull") return s.errors.filter((e) => e.text.includes("Бюджет"));
+      if (id === "reactor") return s.errors.filter((e) => e.text.includes("Не хватает"));
+      if (id === "engine") return s.errors.filter((e) => e.text.includes("Потоковому"));
+      if (id === "bridge") return s.issues.filter((e) => /противопехотн|ВМУ/i.test(e.text));
+      if (id === "bays") return s.errors.filter((e) => e.text.includes("Отсеки") || e.text.includes("ангар"));
+      if (id.startsWith("arc-")) {
+        const arc = data.arcs.find((a) => `arc-${a.id}` === id);
+        return arc ? s.errors.filter((e) => e.text.includes(`Сектор «${arc.label}»`)) : [];
+      }
+      return [];
+    }
+
+    function compartmentStatus(id, s) {
+      const issues = issuesForCompartment(id, s);
+      if (issues.some((i) => i.level === "error")) return "error";
+      if (id === "engine" && s.emRemaining < 0) return "warn";
+      if (id === "defense" && (s.emRemaining < 0 || s.bpRemaining < 0)) return "warn";
+      if (issues.some((i) => i.level === "warning" || i.level === "info")) return "warn";
+      return "ok";
+    }
+
+    function compartmentList(s) {
+      const st = s.state;
+      const frame = s.frame;
+      const list = [
+        { id: "hull", num: "01", title: "Корпус и стапель", subtitle: "Корпус корабля", short: "Корпус", summary: `${frame.name} · ранг ${s.rank.label}`, x: 6, y: 14 },
+        { id: "reactor", num: "02", title: "Реакторный отсек", subtitle: "Энергоустановка", short: "Реактор", summary: `${s.reactor.em} ЕМ · ${s.reactor.cost} ПС`, x: 54, y: 50 },
+        { id: "engine", num: "03", title: "Двигательный отсек", subtitle: "Маршевые двигатели и Поток", short: "Двигатель", summary: `${s.engine.name.replace(/^Двигатели\s+/, "")} · скорость ${s.speed}`, x: 23, y: 50 },
+        { id: "defense", num: "04", title: "Защитный контур", subtitle: "Броня и щиты", short: "Броня и щиты", summary: `Броня ${s.armor ? s.armor.type : "—"} · щиты ${s.shield.total || "—"}`, x: 84, y: 82 },
+        { id: "sensors", num: "05", title: "Мачта сенсоров и РЭБ", subtitle: "Наблюдение и радиоэлектронная защита", short: "Сенсоры и РЭБ", summary: `Шаг ${s.sensor.range} · РЭБ +${s.ecmBonus}`, x: 84, y: 15 },
+        { id: "bridge", num: "06", title: "Рубка управления", subtitle: "Компьютер и безопасность", short: "Рубка", summary: `Комп. ранг ${s.computerRank}${s.computer.cost ? ` · ВМУ +${s.computer.bonus}` : ""}`, x: 78, y: 50 },
+        { id: "quarters", num: "07", title: "Жилой отсек", subtitle: "Каюты экипажа", short: "Жилой отсек", summary: s.quarter.name, x: 34, y: 15 },
+        { id: "bays", num: "08", title: "Отсек расширения", subtitle: "Трюмы, модули и груз", short: "Отсеки", summary: `Занято ${s.baysUsed}/${frame.expansion}`, x: 34, y: 83 },
+      ];
+      let num = 9;
+      for (const arc of data.arcs) {
+        const slots = s.slots.filter((slot) => slot.arc === arc.id);
+        if (!slots.length) continue;
+        const meta = WEAPON_COMPARTMENT_META[arc.id] || { title: `${arc.label}: орудийный отсек`, subtitle: arc.label, short: arc.label };
+        const filled = slots.filter((slot) => st.weapons[slot.key]).length;
+        const pos = WEAPON_MARKER_POS[arc.id] || { x: 50, y: 50 };
+        list.push({
+          id: `arc-${arc.id}`, num: String(num++).padStart(2, "0"), title: meta.title, subtitle: meta.subtitle, short: meta.short,
+          summary: `${filled}/${slots.length} слотов`, x: pos.x, y: pos.y, arc: arc.id,
+        });
+      }
+      return list.map((c) => ({ ...c, status: compartmentStatus(c.id, s) }));
+    }
+
+    function renderShipSvg(s, active) {
+      const cat = s.size.category;
+      const wide = cat >= 5;
+      const mid = cat >= 3;
+      const half = wide ? 104 : mid ? 82 : 62;
+      const top = 260 - half;
+      const bottom = 260 + half;
+      const podH = 26;
+      const podTop = top - 46;
+      const podBottom = bottom + 20;
+      const innerTop = top + 12;
+      const innerBottom = bottom - 12;
+      const arcIds = new Set(s.slots.map((slot) => slot.arc));
+      const part = (id, extra = "") => `bp-part bp-part-${id}${active === id ? " is-active" : ""}${extra ? ` ${extra}` : ""}`;
+      const hullPath = `M 270 ${(260 - half * 0.62).toFixed(1)} L 350 ${top} L 760 ${top} Q 870 ${top} 936 260 Q 870 ${bottom} 760 ${bottom} L 350 ${bottom} L 270 ${(260 + half * 0.62).toFixed(1)} Z`;
+      const armorPath = `M 258 ${(260 - half * 0.62 - 8).toFixed(1)} L 344 ${top - 10} L 760 ${top - 10} Q 880 ${top - 10} 954 260 Q 880 ${bottom + 10} 760 ${bottom + 10} L 344 ${bottom + 10} L 258 ${(260 + half * 0.62 + 8).toFixed(1)} Z`;
+      const wingTop = mid
+        ? `M 438 ${top} L 520 ${top - 50} L 668 ${top - 50} L 728 ${top} Z`
+        : `M 500 ${top} L 630 ${top - 58} L 748 ${top} Z`;
+      const wingBottom = mid
+        ? `M 438 ${bottom} L 520 ${bottom + 50} L 668 ${bottom + 50} L 728 ${bottom} Z`
+        : `M 500 ${bottom} L 630 ${bottom + 58} L 748 ${bottom} Z`;
+      const detailLines = wide
+        ? `<path class="bp-detail" d="M 330 ${top + 16} H 740 M 330 ${bottom - 16} H 740 M 520 ${top} V ${bottom} M 700 ${top} V ${bottom}"/>`
+        : `<path class="bp-detail" d="M 360 ${top + 14} H 740 M 520 ${top} V ${bottom}"/>`;
+      const wingDetails = mid
+        ? `<path class="bp-detail" d="M 470 ${top - 50} L 455 ${top - 74} L 640 ${top - 74} L 668 ${top - 50} M 470 ${bottom + 50} L 455 ${bottom + 74} L 640 ${bottom + 74} L 668 ${bottom + 50}"/>`
+        : "";
+      const weaponGroups = [];
+      if (arcIds.has("nose")) {
+        weaponGroups.push(`<g class="${part("arc-nose")}"><circle cx="868" cy="260" r="15"/><path class="bp-detail-strong" d="M 883 252 L 936 244 M 883 268 L 936 276"/><circle cx="868" cy="260" r="4.5" class="bp-detail"/></g>`);
+      }
+      if (arcIds.has("aft")) {
+        weaponGroups.push(`<g class="${part("arc-aft")}"><circle cx="255" cy="${bottom - 18}" r="13"/><path class="bp-detail-strong" d="M 242 ${bottom - 18} L 188 ${bottom - 8}"/><circle cx="255" cy="${bottom - 18}" r="4" class="bp-detail"/></g>`);
+      }
+      if (arcIds.has("turret")) {
+        weaponGroups.push(`<g class="${part("arc-turret")}"><circle cx="650" cy="205" r="13"/><path class="bp-detail-strong" d="M 650 192 V 150"/><circle cx="650" cy="315" r="13"/><path class="bp-detail-strong" d="M 650 328 V 370"/></g>`);
+      }
+      if (arcIds.has("port")) {
+        weaponGroups.push(`<g class="${part("arc-port")}"><circle cx="530" cy="${top - 34}" r="13"/><path class="bp-detail-strong" d="M 530 ${top - 47} V ${top - 84}"/><circle cx="530" cy="${top - 34}" r="4" class="bp-detail"/></g>`);
+      }
+      if (arcIds.has("starboard")) {
+        weaponGroups.push(`<g class="${part("arc-starboard")}"><circle cx="530" cy="${bottom + 34}" r="13"/><path class="bp-detail-strong" d="M 530 ${bottom + 47} V ${bottom + 84}"/><circle cx="530" cy="${bottom + 34}" r="4" class="bp-detail"/></g>`);
+      }
+      const engineBells = `<path d="M 160 ${podTop - 4} L 132 ${podTop + 2} L 132 ${podTop + podH - 2} L 160 ${podTop + podH + 4} Z M 160 ${podBottom - 4} L 132 ${podBottom + 2} L 132 ${podBottom + podH - 2} L 160 ${podBottom + podH + 4} Z" class="bp-detail-fill"/>`;
+      const sensorMast = `<path class="bp-detail-strong" d="M 806 ${top} V ${top - 40} M 806 ${top - 40} L 786 ${top - 18} M 806 ${top - 40} L 826 ${top - 18}"/><path class="bp-detail" d="M 764 ${top - 8} Q 806 ${top - 56} 848 ${top - 8} M 778 ${top - 8} Q 806 ${top - 40} 834 ${top - 8}"/>`;
+      return `<svg class="blueprint-svg" viewBox="0 0 1000 520" role="img" aria-label="Схема корабля: ${esc(s.frame.name)}">
+<defs>
+  <linearGradient id="bp-engine-glow" x1="1" y1="0" x2="0" y2="0">
+    <stop offset="0" stop-color="#73d7ff" stop-opacity=".5"/><stop offset="1" stop-color="#73d7ff" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<g class="bp-notes" aria-hidden="true">
+  <path class="bp-axis" d="M 70 260 H 970"/>
+  <path class="bp-axis" d="M 70 250 V 270 M 970 250 V 270"/>
+  <path class="bp-axis" d="M 270 466 H 936 M 270 458 V 474 M 936 458 V 474"/>
+  <text x="70" y="44" class="bp-annotation">ПРОЕКЦИЯ СВЕРХУ · ЛИСТ 1</text>
+  <text x="70" y="496" class="bp-annotation">МАСШТАБ 1:100 · SF-1</text>
+  <text x="936" y="496" text-anchor="end" class="bp-annotation">РАНГ ${esc(s.rank.label)} · ${esc(s.frame.name.toUpperCase())}</text>
+  <text x="936" y="44" text-anchor="end" class="bp-annotation">НОС →</text>
+  <text x="603" y="440" text-anchor="middle" class="bp-annotation">КОРПУС · ${esc(s.size.label.toUpperCase())}</text>
+</g>
+<g class="${part("defense", "bp-part-outline")}">
+  <ellipse cx="540" cy="260" rx="430" ry="190" class="bp-detail"/>
+  <path d="${armorPath}" class="bp-detail-strong"/>
+</g>
+<g class="${part("hull")}">
+  <path d="${hullPath}"/>
+  <path d="${wingTop}"/>
+  <path d="${wingBottom}"/>
+  ${wingDetails}
+  ${detailLines}
+</g>
+<g class="${part("engine")}">
+  <rect x="160" y="${podTop}" width="174" height="${podH}" rx="9"/>
+  <rect x="160" y="${podBottom}" width="174" height="${podH}" rx="9"/>
+  <rect x="226" y="238" width="74" height="44" rx="9"/>
+  <rect x="184" y="${podTop + 7}" width="112" height="${podH - 14}" rx="4" class="bp-detail"/>
+  <rect x="184" y="${podBottom + 7}" width="112" height="${podH - 14}" rx="4" class="bp-detail"/>
+  ${engineBells}
+  <path class="bp-detail" d="M 176 260 H 140 M 176 ${260 - 34} H 150 M 176 ${260 + 34} H 150"/>
+  <path d="M 126 ${podTop + 1} L 92 ${podTop + 6} L 92 ${podTop + podH - 6} L 126 ${podTop + podH - 1} Z M 126 ${podBottom + 1} L 92 ${podBottom + 6} L 92 ${podBottom + podH - 6} L 126 ${podBottom + podH - 1} Z" fill="url(#bp-engine-glow)" stroke="none" class="bp-exhaust"/>
+</g>
+<g class="${part("quarters")}">
+  <rect x="356" y="${innerTop}" width="118" height="30" rx="6"/>
+  <path class="bp-detail" d="M 386 ${innerTop} V ${innerTop + 30} M 416 ${innerTop} V ${innerTop + 30} M 446 ${innerTop} V ${innerTop + 30}"/>
+</g>
+<g class="${part("bays")}">
+  <rect x="356" y="${innerBottom - 30}" width="118" height="30" rx="6"/>
+  <path class="bp-detail" d="M 362 ${innerBottom - 24} L 468 ${innerBottom - 6} M 362 ${innerBottom - 6} L 468 ${innerBottom - 24}"/>
+</g>
+<g class="${part("reactor")}">
+  <circle cx="560" cy="260" r="42"/>
+  <circle cx="560" cy="260" r="27" class="bp-detail"/>
+  <circle cx="560" cy="260" r="10" class="bp-detail-fill"/>
+  <path class="bp-detail" d="M 560 218 V 232 M 560 288 V 302 M 518 260 H 532 M 588 260 H 602"/>
+</g>
+<g class="${part("bridge")}">
+  <rect x="714" y="228" width="118" height="64" rx="24"/>
+  <path class="bp-detail" d="M 746 242 H 802 M 738 252 H 810 M 746 262 H 802 M 758 228 V 292 M 790 228 V 292"/>
+  <path class="bp-detail-strong" d="M 832 250 L 858 238 M 832 270 L 858 282"/>
+</g>
+<g class="${part("sensors")}">
+  ${sensorMast}
+</g>
+${weaponGroups.join("\n")}
+</svg>`;
+    }
+
+    function renderCompartmentFields(id, s) {
+      const st = s.state;
       const frame = s.frame;
       const size = s.size;
-      const reactors = compatibleReactors(frame);
-      const engines = compatibleEngines(frame);
-      const drifts = compatibleDrifts(frame);
-      const bays = compatibleBays(frame);
-      const sec = st.security;
+      const sec = s.security;
 
-      const frameInfo = `<ul class="builder-facts">
+      if (id === "hull") {
+        return `<label class="builder-field"><span>Корпус</span><select data-field="frame">${data.frames.map((f) => `<option value="${f.id}"${f.id === frame.id ? " selected" : ""}>${esc(f.name)} — ${esc(sizeById(f.size).label.toLowerCase())}, ${f.cost} ПС</option>`).join("")}</select></label>
+<ul class="builder-facts">
 <li><strong>Размер:</strong> ${esc(size.label)} (${formatMod(size.mod)} к КБ/ЗН)</li>
 <li><strong>Манёвренность:</strong> ${esc(frame.maneuver)} (Пилотирование ${formatMod(frame.pilotMod)}, поворот ${frame.turn})</li>
 <li><strong>ПЗ:</strong> ${frame.hp} (+${frame.hpStep} за каждые 4 ранга); <strong>ПП:</strong> ${frame.threshold ?? "—"}; <strong>КП:</strong> ${frame.crit}</li>
 <li><strong>Экипаж:</strong> ${frame.minCrew}${frame.maxCrew !== frame.minCrew ? `–${frame.maxCrew}` : ""}; <strong>Отсеки расширения:</strong> ${frame.expansion}; <strong>Стоимость:</strong> ${frame.cost} ПС</li>
 <li><strong>Орудия:</strong> ${esc(frameMountsText(frame))}</li>
 </ul>`;
+      }
 
-      const reactorOpts = reactors.map((r) => `<option value="${r.id}"${r.id === s.reactor.id ? " selected" : ""}>${esc(r.name)} — ${r.em} ЕМ, ${r.cost} ПС</option>`).join("");
-      const engineOpts = engines.map((e) => `<option value="${e.id}"${e.id === s.engine.id ? " selected" : ""}>${esc(e.name)} — скорость ${e.speed}, Пилотирование ${formatMod(e.pilotMod)}, ${e.em} ЕМ, ${e.cost} ПС</option>`).join("");
-      const driftOpts = `<option value="">Нет</option>` + drifts.map((d) => {
-        const cost = d.mult * size.category;
-        return `<option value="${d.id}"${d.id === s.drift?.id ? " selected" : ""}>${esc(d.name)} — рейтинг ${d.rating}, реактор ≥ ${d.minEm} ЕМ, ${d.mult} × ${size.category} = ${cost} ПС</option>`;
-      }).join("");
+      if (id === "reactor") {
+        const reactorOpts = compatibleReactors(frame).map((r) => `<option value="${r.id}"${r.id === s.reactor.id ? " selected" : ""}>${esc(r.name)} — ${r.em} ЕМ, ${r.cost} ПС</option>`).join("");
+        return `<label class="builder-field"><span>Реактор</span><select data-field="reactor">${reactorOpts}</select></label>
+<p class="builder-hint">Мощность реактора: <strong>${s.reactor.em} ЕМ</strong>. Без учёта потокового ускорителя.</p>`;
+      }
 
-      const armorOpts = `<option value="0"${st.armor === 0 ? " selected" : ""}>Без брони</option>` + data.armor.map((a) => {
-        const cost = a.mult * size.category;
-        const note = a.note !== "—" ? `, ${a.note}` : "";
-        return `<option value="${a.type}"${st.armor === a.type ? " selected" : ""}>Броня (тип ${a.type}) — +${a.bonus} КБ${note}, ${a.mult} × ${size.category} = ${cost} ПС</option>`;
-      }).join("");
-      const shieldOpts = data.shields.map((sh) => `<option value="${sh.id}"${sh.id === s.shield.id ? " selected" : ""}>${esc(sh.name)}${sh.total ? ` — ${sh.total} ед. щита, ${sh.em} ЕМ, ${sh.cost} ПС` : ""}</option>`).join("");
-      const ecmOpts = `<option value="0"${st.ecm === 0 ? " selected" : ""}>Нет</option>` + data.ecm.map((e) => `<option value="${e.type}"${st.ecm === e.type ? " selected" : ""}>Защита (тип ${e.type}) — +${e.bonus} к ЗН, ${e.em} ЕМ, ${e.cost} ПС</option>`).join("");
-      const sensorOpts = data.sensors.map((sn) => `<option value="${sn.id}"${sn.id === s.sensor.id ? " selected" : ""}>${esc(sn.name)} — шаг ${sn.range} гексов, ${formatMod(sn.mod)}, ${sn.cost} ПС</option>`).join("");
-      const quarterOpts = data.quarters.map((q) => `<option value="${q.id}"${q.id === s.quarter.id ? " selected" : ""}>${esc(q.name)}${q.cost ? ` — ${q.cost} ПС` : ""}</option>`).join("");
-
-      const nodesOpts = [0, 1, 2, 3].map((n) => `<option value="${n}"${n === st.computerNodes ? " selected" : ""}>${n}</option>`).join("");
-      const vmuHint = s.computer.cost > 0
-        ? `Стоимость ВМУ: ${st.computerBonus}² × ${st.computerNodes} = ${s.computer.cost} ПС.`
-        : "Стоимость ВМУ = бонус² × число узлов.";
-
-      const antiDisabled = sec.antiPersonnelType === "none" ? " disabled" : "";
-      const antiCost = s.security.antiPersonnelCost;
-      const secRows = [
-        `<label class="builder-check"><input type="checkbox" data-field="biometrics"${sec.biometrics ? " checked" : ""}><span>Биометрические замки (5 ПС)</span></label>`,
-        `<label class="builder-check"><input type="checkbox" data-field="selfDestruct"${sec.selfDestruct ? " checked" : ""}><span>Система самоуничтожения (5 × ${size.category} = ${5 * size.category} ПС)</span></label>`,
-        `<label class="builder-check"><input type="checkbox" data-field="computerCountermeasures"${sec.computerCountermeasures ? " checked" : ""}><span>Средства защиты компьютеров (ранг ${s.computerRank} = ${s.computerRank} ПС)</span></label>`,
-      ].join("");
-
-      const bayRows = bays.filter((m) => m.id !== "cargo").map((mod) => {
-        const count = st.bays[mod.id] ?? 0;
-        const max = maxBayCount(mod);
-        const modBays = mod.bays === 1 ? "1 отсек" : `${mod.bays} отсека`;
-        const note = [
-          modBays,
-          `${mod.cost} ПС${mod.cost ? "" : " (бесплатно)"}`,
-          `${mod.em} ЕМ`,
-          mod.note ? esc(mod.note) : null,
-        ].filter(Boolean).join(" · ");
-        return `<div class="bay-row">
-<div class="bay-info"><strong>${esc(mod.name)}</strong><span class="muted">${note}</span></div>
-<div class="stepper" role="group" aria-label="${esc(mod.name)}">
-<button type="button" data-action="bay-dec" data-bay="${mod.id}"${count <= 0 ? " disabled" : ""} aria-label="Убрать: ${esc(mod.name)}">−</button>
-<output>${count}</output>
-<button type="button" data-action="bay-inc" data-bay="${mod.id}"${count >= max ? " disabled" : ""} aria-label="Добавить: ${esc(mod.name)}">+</button>
-</div>
-</div>`;
-      }).join("");
-
-      const weaponArcs = data.arcs.map((arc) => {
-        const arcSlots = s.slots.filter((slot) => slot.arc === arc.id);
-        if (!arcSlots.length) return "";
-        return `<div class="weapon-arc"><h3>${esc(arc.label)}</h3>${arcSlots.map(renderWeaponSlot).join("")}</div>`;
-      }).join("");
-
-      return `<section class="builder-card">
-<h2>1. Корпус и ранг</h2>
-<label class="builder-field"><span>Корпус</span><select data-field="frame">${data.frames.map((f) => `<option value="${f.id}"${f.id === frame.id ? " selected" : ""}>${esc(f.name)} — ${esc(sizeById(f.size).label.toLowerCase())}, ${f.cost} ПС</option>`).join("")}</select></label>
-${frameInfo}
-</section>
-
-<section class="builder-card">
-<h2>2. Реактор, двигатели и Поток</h2>
-<label class="builder-field"><span>Реактор</span><select data-field="reactor">${reactorOpts}</select></label>
-<p class="builder-hint">Мощность реактора: <strong>${s.reactor.em} ЕМ</strong>. Без учёта потокового ускорителя.</p>
-<label class="builder-field"><span>Двигатели</span><select data-field="engine">${engineOpts}</select></label>
+      if (id === "engine") {
+        const engineOpts = compatibleEngines(frame).map((e) => `<option value="${e.id}"${e.id === s.engine.id ? " selected" : ""}>${esc(e.name)} — скорость ${e.speed}, Пилотирование ${formatMod(e.pilotMod)}, ${e.em} ЕМ, ${e.cost} ПС</option>`).join("");
+        const driftOpts = `<option value="">Нет</option>` + compatibleDrifts(frame).map((d) => {
+          const cost = d.mult * size.category;
+          return `<option value="${d.id}"${d.id === s.drift?.id ? " selected" : ""}>${esc(d.name)} — рейтинг ${d.rating}, реактор ≥ ${d.minEm} ЕМ, ${d.mult} × ${size.category} = ${cost} ПС</option>`;
+        }).join("");
+        return `<label class="builder-field"><span>Двигатели</span><select data-field="engine">${engineOpts}</select></label>
+<p class="builder-hint">Маршевые двигатели: скорость <strong>${s.speed}</strong>, расход ${s.engine.em} ЕМ, тяга ${esc(s.engine.name)}.</p>
 <label class="builder-field"><span>Потоковый ускоритель</span><select data-field="drift">${driftOpts}</select></label>
-<p class="builder-hint">Потоковый ускоритель не расходует ЕМ, но требует реактор мощностью не ниже указанной.</p>
-</section>
+<p class="builder-hint">Потоковый ускоритель не расходует ЕМ, но требует реактор мощностью не ниже указанной.</p>`;
+      }
 
-<section class="builder-card">
-<h2>3. Броня и щиты</h2>
-<label class="builder-field"><span>Броня</span><select data-field="armor">${armorOpts}</select></label>
+      if (id === "defense") {
+        const armorOpts = `<option value="0"${st.armor === 0 ? " selected" : ""}>Без брони</option>` + data.armor.map((a) => {
+          const cost = a.mult * size.category;
+          const note = a.note !== "—" ? `, ${a.note}` : "";
+          return `<option value="${a.type}"${st.armor === a.type ? " selected" : ""}>Броня (тип ${a.type}) — +${a.bonus} КБ${note}, ${a.mult} × ${size.category} = ${cost} ПС</option>`;
+        }).join("");
+        const shieldOpts = data.shields.map((sh) => `<option value="${sh.id}"${sh.id === s.shield.id ? " selected" : ""}>${esc(sh.name)}${sh.total ? ` — ${sh.total} ед. щита, ${sh.em} ЕМ, ${sh.cost} ПС` : ""}</option>`).join("");
+        return `<label class="builder-field"><span>Броня</span><select data-field="armor">${armorOpts}</select></label>
 <p class="builder-hint">Броня даёт бонус к КБ и может штрафовать ЗН и дистанцию поворота. Стоимость: коэффициент × категория размера (${size.category}).</p>
 <label class="builder-field"><span>Щиты</span><select data-field="shields">${shieldOpts}</select></label>
-<p class="builder-hint">${s.shield.total ? `Щиты: ${s.shield.total} ед.; по секторам поровну: нос ${s.shieldQuadrants.nose}, левый борт ${s.shieldQuadrants.port}, правый борт ${s.shieldQuadrants.starboard}, корма ${s.shieldQuadrants.aft}.` : "Щиты не установлены."}</p>
-</section>
+<p class="builder-hint">${s.shield.total ? `Щиты: ${s.shield.total} ед.; по секторам поровну: нос ${s.shieldQuadrants.nose}, левый борт ${s.shieldQuadrants.port}, правый борт ${s.shieldQuadrants.starboard}, корма ${s.shieldQuadrants.aft}.` : "Щиты не установлены."}</p>`;
+      }
 
-<section class="builder-card">
-<h2>4. РЭБ и сенсоры</h2>
-<label class="builder-field"><span>Средства радиоэлектронной защиты</span><select data-field="ecm">${ecmOpts}</select></label>
+      if (id === "sensors") {
+        const ecmOpts = `<option value="0"${st.ecm === 0 ? " selected" : ""}>Нет</option>` + data.ecm.map((e) => `<option value="${e.type}"${st.ecm === e.type ? " selected" : ""}>Защита (тип ${e.type}) — +${e.bonus} к ЗН, ${e.em} ЕМ, ${e.cost} ПС</option>`).join("");
+        const sensorOpts = data.sensors.map((sn) => `<option value="${sn.id}"${sn.id === s.sensor.id ? " selected" : ""}>${esc(sn.name)} — шаг ${sn.range} гексов, ${formatMod(sn.mod)}, ${sn.cost} ПС</option>`).join("");
+        return `<label class="builder-field"><span>Средства радиоэлектронной защиты</span><select data-field="ecm">${ecmOpts}</select></label>
 <label class="builder-field"><span>Сенсоры</span><select data-field="sensors">${sensorOpts}</select></label>
-</section>
+<p class="builder-hint">Текущие сенсоры: ${esc(s.sensor.name)}, шаг ${s.sensor.range} гексов, ${formatMod(s.sensor.mod)} к Компьютерам и Вниманию.</p>`;
+      }
 
-<section class="builder-card">
-<h2>5. Компьютер и безопасность</h2>
-<p class="builder-hint">Базовый ранг бортового компьютера: <strong>${s.computerRank}</strong> (половина ранга корабля, минимум 1).</p>
+      if (id === "bridge") {
+        const nodesOpts = [0, 1, 2, 3].map((n) => `<option value="${n}"${n === st.computerNodes ? " selected" : ""}>${n}</option>`).join("");
+        const vmuHint = s.computer.cost > 0
+          ? `Стоимость ВМУ: ${s.computer.bonus}² × ${s.computer.nodes} = ${s.computer.cost} ПС.`
+          : "Стоимость ВМУ = бонус² × число узлов.";
+        const antiDisabled = sec.antiPersonnelType === "none" ? " disabled" : "";
+        const antiCost = s.security.antiPersonnelCost;
+        const secRows = [
+          `<label class="builder-check"><input type="checkbox" data-field="biometrics"${sec.biometrics ? " checked" : ""}><span>Биометрические замки (5 ПС)</span></label>`,
+          `<label class="builder-check"><input type="checkbox" data-field="selfDestruct"${sec.selfDestruct ? " checked" : ""}><span>Система самоуничтожения (5 × ${size.category} = ${5 * size.category} ПС)</span></label>`,
+          `<label class="builder-check"><input type="checkbox" data-field="computerCountermeasures"${sec.computerCountermeasures ? " checked" : ""}><span>Средства защиты компьютеров (ранг ${s.computerRank} = ${s.computerRank} ПС)</span></label>`,
+        ].join("");
+        return `<p class="builder-hint">Базовый ранг бортового компьютера: <strong>${s.computerRank}</strong> (половина ранга корабля, минимум 1).</p>
 <div class="builder-row">
 <label class="builder-field"><span>Узлы ВМУ</span><select data-field="computerNodes">${nodesOpts}</select></label>
 <label class="builder-field"><span>Бонус ВМУ</span><input type="number" min="0" max="10" step="1" data-field="computerBonus" value="${st.computerBonus}"></label>
@@ -689,20 +835,106 @@ ${secRows}
 <label class="builder-field"><span>Противопехотное оружие</span><select data-field="antiPersonnelType"><option value="none"${sec.antiPersonnelType === "none" ? " selected" : ""}>Нет</option><option value="long"${sec.antiPersonnelType === "long" ? " selected" : ""}>Длинноствольное (уровень ПС)</option><option value="heavy"${sec.antiPersonnelType === "heavy" ? " selected" : ""}>Тяжёлое (5 + уровень ПС)</option></select></label>
 <label class="builder-field"><span>Уровень оружия</span><input type="number" min="1" max="20" step="1" data-field="antiPersonnelLevel" value="${sec.antiPersonnelLevel}"${antiDisabled}></label>
 </div>
-<p class="builder-hint">Только для кораблей среднего размера и меньше; уровень не выше ранга корабля. ${antiCost ? `Стоимость: ${antiCost} ПС.` : ""}</p>
-</section>
+<p class="builder-hint">Только для кораблей среднего размера и меньше; уровень не выше ранга корабля. ${antiCost ? `Стоимость: ${antiCost} ПС.` : ""}</p>`;
+      }
 
-<section class="builder-card">
-<h2>6. Жилые и расширяемые отсеки</h2>
-<label class="builder-field"><span>Жилые отсеки</span><select data-field="quarters">${quarterOpts}</select></label>
-<p class="builder-hint">Отсеки расширения: занято <strong>${s.baysUsed} из ${frame.expansion}</strong>; свободно под грузовые отсеки: <strong>${s.cargoBays}</strong>.</p>
-${frame.expansion === 0 ? `<p class="muted">У корпуса «${esc(frame.name)}» нет отсеков расширения.</p>` : `<div class="bay-list">${bayRows}</div>`}
-</section>
+      if (id === "quarters") {
+        const quarterOpts = data.quarters.map((q) => `<option value="${q.id}"${q.id === s.quarter.id ? " selected" : ""}>${esc(q.name)}${q.cost ? ` — ${q.cost} ПС` : ""}</option>`).join("");
+        return `<label class="builder-field"><span>Жилые отсеки</span><select data-field="quarters">${quarterOpts}</select></label>
+<p class="builder-hint">Каюты для экипажа численностью ${frame.minCrew}${frame.maxCrew !== frame.minCrew ? `–${frame.maxCrew}` : ""} человек.</p>`;
+      }
 
-<section class="builder-card">
-<h2>7. Вооружение</h2>
-<p class="builder-hint">Секторное орудие занимает 2 слота своего сектора и класса. На истребителе один носовой слот предназначен только для самонаводящегося оружия.</p>
-${weaponArcs || `<p class="muted">У корпуса нет слотов вооружения.</p>`}
+      if (id === "bays") {
+        const bayRows = compatibleBays(frame).filter((m) => m.id !== "cargo").map((mod) => {
+          const count = st.bays[mod.id] ?? 0;
+          const max = maxBayCount(mod);
+          const modBays = mod.bays === 1 ? "1 отсек" : `${mod.bays} отсека`;
+          const note = [
+            modBays,
+            `${mod.cost} ПС${mod.cost ? "" : " (бесплатно)"}`,
+            `${mod.em} ЕМ`,
+            mod.note ? esc(mod.note) : null,
+          ].filter(Boolean).join(" · ");
+          return `<div class="bay-row">
+<div class="bay-info"><strong>${esc(mod.name)}</strong><span class="muted">${note}</span></div>
+<div class="stepper" role="group" aria-label="${esc(mod.name)}">
+<button type="button" data-action="bay-dec" data-bay="${mod.id}"${count <= 0 ? " disabled" : ""} aria-label="Убрать: ${esc(mod.name)}">−</button>
+<output>${count}</output>
+<button type="button" data-action="bay-inc" data-bay="${mod.id}"${count >= max ? " disabled" : ""} aria-label="Добавить: ${esc(mod.name)}">+</button>
+</div>
+</div>`;
+        }).join("");
+        return `<p class="builder-hint">Отсеки расширения: занято <strong>${s.baysUsed} из ${frame.expansion}</strong>; свободно под грузовые отсеки: <strong>${s.cargoBays}</strong>.</p>
+${frame.expansion === 0 ? `<p class="muted">У корпуса «${esc(frame.name)}» нет отсеков расширения.</p>` : `<div class="bay-list">${bayRows}</div>`}`;
+      }
+
+      if (id.startsWith("arc-")) {
+        const arcId = id.slice(4);
+        const arc = data.arcs.find((a) => a.id === arcId);
+        const slots = s.slots.filter((slot) => slot.arc === arcId);
+        const slotWord = slots.length === 1 ? "слот" : slots.length >= 2 && slots.length <= 4 ? "слота" : "слотов";
+        const desc = arc ? `Сектор «${arc.label}»: ${slots.length} ${slotWord}` : "";
+        return `<p class="builder-hint">${esc(desc)}. Секторное орудие занимает 2 слота своего сектора и класса.</p>
+${slots.map(renderWeaponSlot).join("")}`;
+      }
+
+      return "";
+    }
+
+    function renderBlueprint(s) {
+      const list = compartmentList(s);
+      let active = list.find((c) => c.id === activeCompartment);
+      if (!active) {
+        activeCompartment = list[0].id;
+        active = list[0];
+      }
+      const st = s.state;
+      const bpClass = s.bpRemaining < 0 ? "over" : s.bpRemaining === 0 ? "full" : "";
+      const emClass = s.emRemaining < 0 ? "over" : s.emRemaining === 0 ? "full" : "";
+      const status = active.status || "ok";
+      const hotspots = list.map((c) => `<button type="button" class="bp-hotspot${c.id === active.id ? " is-active" : ""}" data-compartment="${esc(c.id)}" data-hotspot="${esc(c.id)}" style="--x:${c.x}%;--y:${c.y}%" aria-pressed="${c.id === active.id}" title="${esc(`${c.title}: ${c.summary}`)}">
+<span class="bp-hotspot-num">${esc(c.num)}</span><span class="bp-hotspot-text"><span class="bp-hotspot-label">${esc(c.short)}</span><span class="bp-hotspot-summary">${esc(c.summary)}</span></span><i class="bp-dot ${c.status}" aria-hidden="true"></i>
+</button>`).join("");
+      const tabs = list.map((c) => `<button type="button" class="bp-tab${c.id === active.id ? " is-active" : ""}" data-compartment="${esc(c.id)}" data-tab="${esc(c.id)}" aria-pressed="${c.id === active.id}">
+<span class="bp-tab-num">${esc(c.num)}</span><span class="bp-tab-name">${esc(c.short)}</span><i class="bp-dot ${c.status}" aria-hidden="true"></i>
+</button>`).join("");
+      const idx = list.findIndex((c) => c.id === active.id);
+      const prev = list[(idx - 1 + list.length) % list.length];
+      const next = list[(idx + 1) % list.length];
+      const issues = issuesForCompartment(active.id, s);
+      return `<section class="blueprint-sheet">
+<header class="blueprint-header">
+  <div class="bp-title">
+    <p class="bp-kicker">Чертёж SF-1 // ${esc(s.frame.name)}</p>
+    <h2 id="bp-ship-name">${esc(st.name)}</h2>
+    <p class="bp-subtitle">Ранг ${esc(s.rank.label)} · ${esc(s.size.label.toLowerCase())} · ${esc(s.frame.name)}</p>
+  </div>
+  <div class="bp-meters">
+    <span class="bp-meter ${bpClass}"><small>БП</small><strong>${s.bpUsed} / ${s.bpTotal}</strong></span>
+    <span class="bp-meter ${emClass}"><small>ЭМ</small><strong>${s.emUsed} / ${s.emProduced}</strong></span>
+  </div>
+</header>
+<div class="blueprint-stage">
+  ${renderShipSvg(s, active.id)}
+  <div class="bp-hotspots">${hotspots}</div>
+</div>
+<div class="bp-compartment-tabs" role="tablist" aria-label="Отсеки корабля">${tabs}</div>
+<section class="blueprint-console" aria-label="Отсек: ${esc(active.title)}">
+  <header class="bp-console-head">
+    <div>
+      <p class="bp-console-code">ОТСЕК ${esc(active.num)} // ${esc(active.subtitle)}</p>
+      <h2>${esc(active.title)}</h2>
+    </div>
+    <span class="bp-status ${status}"><i class="bp-dot ${status}" aria-hidden="true"></i>${STATUS_LABELS[status]}</span>
+  </header>
+  ${issues.length ? `<div class="bp-console-issues">${issues.map((i) => `<p class="bp-issue ${i.level}"><strong>${i.level === "error" ? "Ошибка" : i.level === "warning" ? "Внимание" : "Совет"}:</strong> ${esc(i.text)}</p>`).join("")}</div>` : ""}
+  <div class="bp-console-body">${renderCompartmentFields(active.id, s)}</div>
+  <footer class="bp-console-nav">
+    <button type="button" data-compartment="${esc(prev.id)}">← ${esc(prev.short)}</button>
+    <span>${idx + 1} / ${list.length}</span>
+    <button type="button" data-compartment="${esc(next.id)}">${esc(next.short)} →</button>
+  </footer>
+</section>
 </section>`;
     }
 
@@ -846,7 +1078,7 @@ ${modifierParts.map((p) => `<li>${esc(p)}</li>`).join("")}
       const focus = captureFocus();
       root.innerHTML = `${renderToolbar()}
 <div class="builder-layout">
-<div class="builder-form">${renderForm(stats, stats.state)}</div>
+<div class="builder-form">${renderBlueprint(stats)}</div>
 <aside class="builder-summary-col"><div class="builder-summary" id="builder-summary">${renderSummary(stats)}</div></aside>
 </div>`;
       restoreFocus(focus);
@@ -855,6 +1087,8 @@ ${modifierParts.map((p) => `<li>${esc(p)}</li>`).join("")}
     function updateSummaryOnly() {
       const el = root.querySelector("#builder-summary");
       if (el) el.innerHTML = renderSummary(stats);
+      const nameEl = root.querySelector("#bp-ship-name");
+      if (nameEl) nameEl.textContent = stats.state.name || "Мой звездолёт";
     }
 
     function commit() {
@@ -931,6 +1165,18 @@ ${modifierParts.map((p) => `<li>${esc(p)}</li>`).join("")}
     root.addEventListener("click", async (event) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
+      const compartmentTrigger = target.closest("[data-compartment]");
+      if (compartmentTrigger instanceof HTMLElement && root.contains(compartmentTrigger)) {
+        activeCompartment = compartmentTrigger.dataset.compartment || "hull";
+        render();
+        if (compartmentTrigger.dataset.hotspot) {
+          const consoleEl = root.querySelector(".blueprint-console");
+          if (consoleEl && window.matchMedia("(max-width: 64rem)").matches) {
+            consoleEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+        return;
+      }
       const action = target.dataset.action;
       if (!action) return;
       if (action === "bay-inc" || action === "bay-dec") {
