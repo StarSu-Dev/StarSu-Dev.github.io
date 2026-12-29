@@ -1,0 +1,720 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1710" role="img" aria-labelledby="atlas-title atlas-desc">
+  <title id="atlas-title">Векторный атлас кораблей Starfinder</title>
+  <desc id="atlas-desc">Четырнадцать силуэтов космических кораблей по типам корпусов конструктора Starfinder: от гонщика до дредноута.</desc>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#0d2a4d"/>
+      <stop offset="0.55" stop-color="#071a33"/>
+      <stop offset="1" stop-color="#030c18"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#6fd4ff" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d5894"/>
+      <stop offset="0.5" stop-color="#123e70"/>
+      <stop offset="1" stop-color="#0b294d"/>
+    </linearGradient>
+    <linearGradient id="hull2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b72b2"/>
+      <stop offset="0.55" stop-color="#195185"/>
+      <stop offset="1" stop-color="#0f365f"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6fd8f8"/>
+      <stop offset="0.5" stop-color="#c9fbff"/>
+      <stop offset="1" stop-color="#63cff3"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd978"/>
+      <stop offset="1" stop-color="#ff9d2e"/>
+    </linearGradient>
+    <linearGradient id="exhaust" x1="100%" y1="0" x2="0%" y2="0">
+      <stop offset="0" stop-color="#9ff0ff" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#4fc3f7" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4fc3f7" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <style>
+      .hull { fill: url(#hull); stroke: #7fdcff; stroke-width: 2.2; stroke-linejoin: round; }
+      .hull2 { fill: url(#hull2); stroke: #7fdcff; stroke-width: 1.8; stroke-linejoin: round; }
+      .armor { fill: #0a2545; stroke: #6fc8f0; stroke-width: 1.7; stroke-linejoin: round; }
+      .panel { fill: none; stroke: #8be3ff; stroke-width: 1.2; opacity: 0.5; stroke-linecap: round; }
+      .panel-strong { fill: none; stroke: #a9ecff; stroke-width: 1.6; opacity: 0.78; stroke-linecap: round; }
+      .glass { fill: url(#glass); stroke: #d9fbff; stroke-width: 1.1; }
+      .trim { fill: url(#accent); }
+      .trim-line { fill: none; stroke: #ffc857; stroke-width: 2; stroke-linecap: round; }
+      .trim-soft { fill: none; stroke: #ffc857; stroke-width: 1.3; opacity: 0.78; stroke-linecap: round; }
+      .engine { fill: #10365f; stroke: #7fdcff; stroke-width: 1.8; stroke-linejoin: round; }
+      .exhaust { fill: url(#exhaust); opacity: 0.92; }
+      .gun { fill: #0a2444; stroke: #9fe6ff; stroke-width: 1.5; stroke-linejoin: round; }
+      .turret { fill: #1d5a94; stroke: #b6f0ff; stroke-width: 1.7; }
+      .turret-b { fill: none; stroke: #b6f0ff; stroke-width: 2.2; stroke-linecap: round; }
+      .container { fill: #10365f; stroke: #69c7ee; stroke-width: 1.6; stroke-linejoin: round; }
+      .container-alt { fill: #174a7c; stroke: #69c7ee; stroke-width: 1.6; stroke-linejoin: round; }
+      .container-warn { fill: rgba(255, 200, 87, 0.14); stroke: #ffc857; stroke-width: 1.5; stroke-linejoin: round; }
+      .dark { fill: #071c36; stroke: #4ba5d4; stroke-width: 1.4; stroke-linejoin: round; }
+      .dish { fill: #0d2f55; stroke: #9fe6ff; stroke-width: 1.6; }
+      .glow-dot { fill: #9ff0ff; }
+      .kicker { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 3px; fill: #7fdcff; }
+      .headline { font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 36px; font-weight: 700; fill: #eefaff; }
+      .subline { font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 14px; fill: #8fc7e8; }
+      .cell-name { font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 17px; font-weight: 650; fill: #eaf8ff; }
+      .cell-size { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1.4px; fill: #ffc857; }
+      .cell-idx { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #6fd8ff; }
+      .cell-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1px; fill: #669fc4; }
+    </style>
+
+    <!-- 01 · Гонщик -->
+    <symbol id="ship-racer" viewBox="-260 -115 520 230">
+      <title>Гонщик</title>
+      <path class="exhaust" d="M -158 -12 L -238 -8 L -238 8 L -158 12 Z"/>
+      <path class="hull2" d="M -35 -10 L -124 -52 L -172 -48 L -100 -7 Z"/>
+      <path class="hull2" d="M -35 10 L -124 52 L -172 48 L -100 7 Z"/>
+      <path class="panel" d="M -55 -12 L -124 -43 M -55 12 L -124 43"/>
+      <path class="trim-line" d="M -58 -33 L -132 -46 M -58 33 L -132 46"/>
+      <path class="hull2" d="M 96 -8 L 48 -36 L 20 -31 L 52 -6 Z"/>
+      <path class="hull2" d="M 96 8 L 48 36 L 20 31 L 52 6 Z"/>
+      <path class="hull" d="M 214 0 C 166 -7 120 -12 54 -14 L -104 -11 L -138 -5 L -150 0 L -138 5 L -104 11 L 54 14 C 120 12 166 7 214 0 Z"/>
+      <path class="trim-soft" d="M 150 -7 C 96 -10 36 -11 -60 -9 M 150 7 C 96 10 36 11 -60 9"/>
+      <path class="glass" d="M 142 -5 C 108 -6 76 -5 52 -1 L 52 1 C 76 5 108 6 142 5 C 156 3 166 1 170 0 C 166 -1 156 -3 142 -5 Z"/>
+      <rect class="engine" x="-170" y="-11" width="30" height="22" rx="6"/>
+      <circle class="glow-dot" cx="-167" cy="0" r="5"/>
+      <path class="panel-strong" d="M 52 -7 V 7 M 12 -10 V 10 M -70 -9 V 9"/>
+      <circle class="dark" cx="24" cy="0" r="4.5"/>
+    </symbol>
+
+    <!-- 02 · Перехватчик -->
+    <symbol id="ship-interceptor" viewBox="-260 -115 520 230">
+      <title>Перехватчик</title>
+      <path class="exhaust" d="M -142 -18 L -236 -12 L -236 -2 L -142 -8 Z"/>
+      <path class="exhaust" d="M -142 8 L -236 2 L -236 12 L -142 18 Z"/>
+      <path class="hull2" d="M 28 -18 L 86 -84 L 128 -78 L 96 -16 Z"/>
+      <path class="hull2" d="M 28 18 L 86 84 L 128 78 L 96 16 Z"/>
+      <path class="panel" d="M 46 -24 L 90 -72 M 46 24 L 90 72"/>
+      <path class="trim-line" d="M 84 -77 L 124 -72 M 84 77 L 124 72"/>
+      <rect class="armor" x="66" y="-77" width="24" height="10" rx="4"/>
+      <rect class="armor" x="66" y="67" width="24" height="10" rx="4"/>
+      <path class="turret-b" d="M 90 -72 H 140 M 90 72 H 140"/>
+      <path class="hull" d="M 214 0 L 150 -12 L 105 -20 L -22 -24 L -128 -17 L -148 -8 L -156 0 L -148 8 L -128 17 L -22 24 L 105 20 L 150 12 Z"/>
+      <path class="panel" d="M 118 -16 L 6 -20 M 118 16 L 6 20 M -34 -22 V 22"/>
+      <path class="trim-soft" d="M 152 -10 L 86 -17 M 152 10 L 86 17"/>
+      <path class="glass" d="M 108 0 L 68 -8 L 22 0 L 68 8 Z"/>
+      <path class="panel-strong" d="M 68 -8 V 8"/>
+      <rect class="engine" x="-160" y="-20" width="26" height="12" rx="4"/>
+      <rect class="engine" x="-160" y="8" width="26" height="12" rx="4"/>
+      <circle class="glow-dot" cx="-158" cy="-14" r="3"/>
+      <circle class="glow-dot" cx="-158" cy="14" r="3"/>
+    </symbol>
+
+    <!-- 03 · Истребитель -->
+    <symbol id="ship-fighter" viewBox="-260 -115 520 230">
+      <title>Истребитель</title>
+      <path class="exhaust" d="M -136 -17 L -228 -11 L -228 -3 L -136 -9 Z"/>
+      <path class="exhaust" d="M -136 9 L -228 3 L -228 11 L -136 17 Z"/>
+      <path class="hull2" d="M 22 -22 L -12 -84 L -76 -84 L -58 -22 Z"/>
+      <path class="hull2" d="M 22 22 L -12 84 L -76 84 L -58 22 Z"/>
+      <path class="panel" d="M 4 -28 L -20 -72 M 4 28 L -20 72"/>
+      <path class="trim-line" d="M -10 -77 H -70 M -10 77 H -70"/>
+      <rect class="gun" x="-66" y="-83" width="48" height="8" rx="3"/>
+      <rect class="gun" x="-66" y="75" width="48" height="8" rx="3"/>
+      <path class="turret-b" d="M -20 -79 H 36 M -20 79 H 36"/>
+      <path class="hull" d="M 194 0 L 120 -16 L 78 -24 L -38 -26 L -116 -18 L -136 -8 L -142 0 L -136 8 L -116 18 L -38 26 L 78 24 L 120 16 Z"/>
+      <path class="panel" d="M -72 -18 V 18 M -108 -14 V 14 M 18 -22 V 22"/>
+      <path class="trim-soft" d="M 116 -12 L 60 -20 L -22 -22 M 116 12 L 60 20 L -22 22"/>
+      <path class="glass" d="M 108 0 C 86 -8 54 -8 34 0 C 54 8 86 8 108 0 Z"/>
+      <path class="panel-strong" d="M 66 -7 V 7"/>
+      <rect class="engine" x="-154" y="-18" width="24" height="13" rx="4"/>
+      <rect class="engine" x="-154" y="5" width="24" height="13" rx="4"/>
+      <circle class="glow-dot" cx="-152" cy="-11.5" r="3"/>
+      <circle class="glow-dot" cx="-152" cy="11.5" r="3"/>
+    </symbol>
+
+    <!-- 04 · Шаттл -->
+    <symbol id="ship-shuttle" viewBox="-260 -115 520 230">
+      <title>Шаттл</title>
+      <path class="exhaust" d="M -168 -22 L -244 -15 L -244 -2 L -168 -11 Z"/>
+      <path class="exhaust" d="M -168 11 L -244 2 L -244 15 L -168 22 Z"/>
+      <path class="hull2" d="M -12 -26 L -42 -78 L -108 -78 L -86 -26 Z"/>
+      <path class="hull2" d="M -12 26 L -42 78 L -108 78 L -86 26 Z"/>
+      <path class="panel" d="M -26 -32 L -48 -68 M -26 32 L -48 68"/>
+      <path class="trim-line" d="M -40 -72 H -102 M -40 72 H -102"/>
+      <path class="hull" d="M 184 0 C 184 -18 160 -30 116 -32 L -92 -32 C -138 -30 -160 -16 -160 0 C -160 16 -138 30 -92 32 L 116 32 C 160 30 184 18 184 0 Z"/>
+      <path class="glass" d="M 130 -17 C 154 -14 170 -7 176 0 C 170 7 154 14 130 17 C 142 8 142 -8 130 -17 Z"/>
+      <path class="panel-strong" d="M 146 -13 V 13"/>
+      <rect class="dark" x="-94" y="-17" width="94" height="34" rx="6"/>
+      <path class="panel-strong" d="M -72 -17 V 17 M -50 -17 V 17 M -28 -17 V 17 M -6 -17 V 17"/>
+      <path class="trim-soft" d="M -92 -13 H -6 M -92 13 H -6"/>
+      <path class="panel" d="M 98 -28 V 28 M 62 -30 V 30 M 28 -31 V 31 M -8 -31 V 31"/>
+      <rect class="engine" x="-184" y="-22" width="28" height="16" rx="4"/>
+      <rect class="engine" x="-184" y="6" width="28" height="16" rx="4"/>
+      <circle class="glow-dot" cx="-181" cy="-14" r="3.5"/>
+      <circle class="glow-dot" cx="-181" cy="14" r="3.5"/>
+    </symbol>
+
+    <!-- 05 · Лёгкий грузовик -->
+    <symbol id="ship-light-freighter" viewBox="-260 -115 520 230">
+      <title>Лёгкий грузовик</title>
+      <path class="exhaust" d="M -194 -23 L -250 -17 L -250 -5 L -194 -11 Z"/>
+      <path class="exhaust" d="M -194 11 L -250 5 L -250 17 L -194 23 Z"/>
+      <!-- top cargo pods -->
+      <rect class="container" x="-108" y="-56" width="57" height="26" rx="4"/>
+      <rect class="container-alt" x="-48" y="-56" width="57" height="26" rx="4"/>
+      <rect class="container-warn" x="12" y="-56" width="57" height="26" rx="4"/>
+      <path class="panel" d="M -80 -56 V -30 M -20 -56 V -30 M 40 -56 V -30"/>
+      <!-- bottom cargo pods -->
+      <rect class="container" x="-108" y="30" width="57" height="26" rx="4"/>
+      <rect class="container-alt" x="-48" y="30" width="57" height="26" rx="4"/>
+      <rect class="container-warn" x="12" y="30" width="57" height="26" rx="4"/>
+      <path class="panel" d="M -80 30 V 56 M -20 30 V 56 M 40 30 V 56"/>
+      <!-- pylons -->
+      <rect class="dark" x="-100" y="-32" width="12" height="12"/>
+      <rect class="dark" x="-8" y="-32" width="12" height="12"/>
+      <rect class="dark" x="48" y="-32" width="12" height="12"/>
+      <rect class="dark" x="-100" y="20" width="12" height="12"/>
+      <rect class="dark" x="-8" y="20" width="12" height="12"/>
+      <rect class="dark" x="48" y="20" width="12" height="12"/>
+      <path class="hull" d="M 200 0 Q 170 -16 140 -20 L -108 -22 L -145 -17 L -164 -7 L -170 0 L -164 7 L -145 17 L -108 22 L 140 20 Q 170 16 200 0 Z"/>
+      <path class="glass" d="M 156 -10 Q 180 -5 186 0 Q 180 5 156 10 Z"/>
+      <path class="panel" d="M 120 -19 V 19 M 80 -21 V 21 M -24 -22 V 22 M -82 -21 V 21"/>
+      <path class="trim-soft" d="M 136 -17 L 78 -20 M 136 17 L 78 20"/>
+      <rect class="engine" x="-196" y="-24" width="28" height="16" rx="4"/>
+      <rect class="engine" x="-196" y="8" width="28" height="16" rx="4"/>
+      <circle class="glow-dot" cx="-193" cy="-16" r="3.5"/>
+      <circle class="glow-dot" cx="-193" cy="16" r="3.5"/>
+    </symbol>
+
+    <!-- 06 · Исследователь -->
+    <symbol id="ship-explorer" viewBox="-260 -115 520 230">
+      <title>Исследователь</title>
+      <path class="exhaust" d="M -184 -21 L -248 -15 L -248 -4 L -184 -10 Z"/>
+      <path class="exhaust" d="M -184 10 L -248 4 L -248 15 L -184 21 Z"/>
+      <!-- side sensor nacelles -->
+      <path class="hull2" d="M -70 -50 H 86 Q 104 -50 112 -42 Q 104 -34 86 -34 H -70 Z"/>
+      <path class="hull2" d="M -70 34 H 86 Q 104 34 112 42 Q 104 50 86 50 H -70 Z"/>
+      <circle class="glass" cx="97" cy="-42" r="6"/>
+      <circle class="glass" cx="97" cy="42" r="6"/>
+      <path class="dark" d="M -34 -34 H -18 V -24 H -34 Z M 42 -34 H 58 V -24 H 42 Z M -34 24 H -18 V 34 H -34 Z M 42 24 H 58 V 34 H 42 Z"/>
+      <path class="trim-line" d="M -56 -42 H 58 M -56 42 H 58"/>
+      <!-- hull -->
+      <path class="hull" d="M 198 0 C 170 -12 130 -22 70 -25 L -92 -22 L -132 -15 L -150 -8 L -160 0 L -150 8 L -132 15 L -92 22 L 70 25 C 130 22 170 12 198 0 Z"/>
+      <!-- sensor boom -->
+      <path class="panel-strong" d="M 194 0 H 216"/>
+      <circle class="dish" cx="228" cy="0" r="12"/>
+      <path class="panel" d="M 216 -10 Q 206 0 216 10"/>
+      <circle class="glow-dot" cx="228" cy="0" r="3.5"/>
+      <path class="glass" d="M 158 -8 C 130 -12 102 -11 82 -2 L 82 2 C 102 11 130 12 158 8 C 168 6 176 3 182 0 C 176 -3 168 -6 158 -8 Z"/>
+      <circle class="armor" cx="48" cy="0" r="16"/>
+      <circle class="dish" cx="48" cy="0" r="9"/>
+      <path class="panel-strong" d="M 48 -16 V 16 M 32 0 H 64"/>
+      <path class="panel" d="M 118 -18 V 18 M -10 -23 V 23 M -70 -21 V 21 M -116 -16 V 16"/>
+      <path class="trim-soft" d="M 190 -4 C 156 -10 126 -12 96 -10 M 190 4 C 156 10 126 12 96 10"/>
+      <rect class="engine" x="-186" y="-22" width="26" height="14" rx="4"/>
+      <rect class="engine" x="-186" y="8" width="26" height="14" rx="4"/>
+      <circle class="glow-dot" cx="-183" cy="-15" r="3"/>
+      <circle class="glow-dot" cx="-183" cy="15" r="3"/>
+    </symbol>
+
+    <!-- 07 · Транспортник -->
+    <symbol id="ship-transport" viewBox="-260 -115 520 230">
+      <title>Транспортник</title>
+      <path class="exhaust" d="M -190 -46 L -248 -40 L -248 -32 L -190 -38 Z"/>
+      <path class="exhaust" d="M -190 -22 L -248 -18 L -248 -10 L -190 -14 Z"/>
+      <path class="exhaust" d="M -190 14 L -248 10 L -248 18 L -190 22 Z"/>
+      <path class="exhaust" d="M -190 38 L -248 32 L -248 40 L -190 46 Z"/>
+      <rect class="hull2" x="-194" y="-54" width="32" height="108" rx="10"/>
+      <!-- cargo modules top -->
+      <rect class="container" x="-92" y="-62" width="55" height="28" rx="4"/>
+      <rect class="container-alt" x="-32" y="-62" width="55" height="28" rx="4"/>
+      <rect class="container-warn" x="28" y="-62" width="55" height="28" rx="4"/>
+      <path class="panel" d="M -64 -62 V -34 M -4 -62 V -34 M 56 -62 V -34"/>
+      <!-- cargo modules bottom -->
+      <rect class="container" x="-92" y="34" width="55" height="28" rx="4"/>
+      <rect class="container-alt" x="-32" y="34" width="55" height="28" rx="4"/>
+      <rect class="container-warn" x="28" y="34" width="55" height="28" rx="4"/>
+      <path class="panel" d="M -64 34 V 62 M -4 34 V 62 M 56 34 V 62"/>
+      <path class="dark" d="M -78 -34 H -62 V -28 H -78 Z M -18 -34 H -2 V -28 H -18 Z M 42 -34 H 58 V -28 H 42 Z M -78 28 H -62 V 34 H -78 Z M -18 28 H -2 V 34 H -18 Z M 42 28 H 58 V 34 H 42 Z"/>
+      <path class="hull" d="M 202 0 Q 176 -26 136 -30 L -116 -30 L -156 -24 L -176 -12 L -184 0 L -176 12 L -156 24 L -116 30 L 136 30 Q 176 26 202 0 Z"/>
+      <path class="glass" d="M 158 -16 Q 184 -8 192 0 Q 184 8 158 16 Z"/>
+      <path class="panel-strong" d="M 168 -13 V 13"/>
+      <path class="panel" d="M 132 -29 V 29 M 88 -30 V 30 M -126 -24 V 24"/>
+      <path class="trim-soft" d="M 142 -26 L 88 -28 M 142 26 L 88 28"/>
+      <rect class="engine" x="-194" y="-48" width="12" height="16" rx="3"/>
+      <rect class="engine" x="-194" y="-24" width="12" height="16" rx="3"/>
+      <rect class="engine" x="-194" y="8" width="12" height="16" rx="3"/>
+      <rect class="engine" x="-194" y="32" width="12" height="16" rx="3"/>
+    </symbol>
+
+    <!-- 08 · Разрушитель -->
+    <symbol id="ship-destroyer" viewBox="-260 -115 520 230">
+      <title>Разрушитель</title>
+      <path class="exhaust" d="M -198 -27 L -250 -21 L -250 -12 L -198 -18 Z"/>
+      <path class="exhaust" d="M -198 -10 L -250 -6 L -250 2 L -198 -2 Z"/>
+      <path class="exhaust" d="M -198 2 L -250 2 L -250 6 L -198 10 Z"/>
+      <path class="exhaust" d="M -198 18 L -250 12 L -250 21 L -198 27 Z"/>
+      <!-- blade wings -->
+      <path class="hull2" d="M 18 -40 L 76 -94 L 132 -88 L 104 -38 Z"/>
+      <path class="hull2" d="M 18 40 L 76 94 L 132 88 L 104 38 Z"/>
+      <path class="panel" d="M 42 -46 L 82 -82 M 42 46 L 82 82"/>
+      <path class="trim-line" d="M 80 -87 L 128 -82 M 80 87 L 128 82"/>
+      <path class="turret-b" d="M 96 -76 H 156 M 96 76 H 156"/>
+      <rect class="armor" x="-22" y="-54" width="52" height="14" rx="4"/>
+      <rect class="armor" x="-22" y="40" width="52" height="14" rx="4"/>
+      <path class="turret-b" d="M 30 -47 H 68 M 30 47 H 68"/>
+      <!-- hull -->
+      <path class="hull" d="M 218 0 L 162 -26 L 78 -40 L -34 -44 L -128 -36 L -164 -22 L -180 -6 L -182 0 L -180 6 L -164 22 L -128 36 L -34 44 L 78 40 L 162 26 Z"/>
+      <path class="hull2" d="M 202 0 L 160 -20 L 118 -30 L 118 30 L 160 20 Z"/>
+      <path class="panel-strong" d="M 184 0 L 146 -16 L 100 -24 M 184 0 L 146 16 L 100 24"/>
+      <path class="panel" d="M -24 -40 V 40 M -98 -36 V 36 M -146 -24 V 24"/>
+      <path class="glass" d="M 104 -9 Q 130 -6 146 0 Q 130 6 104 9 Z"/>
+      <!-- turrets -->
+      <circle class="turret" cx="64" cy="-25" r="9"/>
+      <path class="turret-b" d="M 71 -29 H 108 M 71 -21 H 108"/>
+      <circle class="turret" cx="64" cy="25" r="9"/>
+      <path class="turret-b" d="M 71 21 H 108 M 71 29 H 108"/>
+      <circle class="turret" cx="8" cy="0" r="10"/>
+      <path class="turret-b" d="M 16 -5 H 52 M 16 0 H 52 M 16 5 H 52"/>
+      <circle class="turret" cx="-72" cy="-26" r="7"/>
+      <path class="turret-b" d="M -66 -29 H -42 M -66 -23 H -42"/>
+      <circle class="turret" cx="-72" cy="26" r="7"/>
+      <path class="turret-b" d="M -66 23 H -42 M -66 29 H -42"/>
+      <path class="trim-soft" d="M 146 -22 L 86 -36 M 146 22 L 86 36"/>
+      <rect class="engine" x="-200" y="-30" width="20" height="60" rx="6"/>
+      <circle class="glow-dot" cx="-198" cy="-22" r="3"/>
+      <circle class="glow-dot" cx="-198" cy="-5" r="3"/>
+      <circle class="glow-dot" cx="-198" cy="5" r="3"/>
+      <circle class="glow-dot" cx="-198" cy="22" r="3"/>
+    </symbol>
+
+    <!-- 09 · Тяжёлый грузовик -->
+    <symbol id="ship-heavy-freighter" viewBox="-260 -115 520 230">
+      <title>Тяжёлый грузовик</title>
+      <path class="exhaust" d="M -206 -42 L -252 -36 L -252 -24 L -206 -30 Z"/>
+      <path class="exhaust" d="M -206 -22 L -252 -18 L -252 -8 L -206 -12 Z"/>
+      <path class="exhaust" d="M -206 12 L -252 8 L -252 18 L -206 22 Z"/>
+      <path class="exhaust" d="M -206 30 L -252 24 L -252 36 L -206 42 Z"/>
+      <!-- stabilizer fins -->
+      <path class="hull2" d="M -138 -28 L -176 -62 L -214 -56 L -186 -22 Z"/>
+      <path class="hull2" d="M -138 28 L -176 62 L -214 56 L -186 22 Z"/>
+      <!-- containers top -->
+      <rect class="container" x="-132" y="-62" width="60" height="28" rx="4"/>
+      <rect class="container-alt" x="-68" y="-62" width="60" height="28" rx="4"/>
+      <rect class="container-warn" x="-4" y="-62" width="60" height="28" rx="4"/>
+      <rect class="container" x="60" y="-62" width="60" height="28" rx="4"/>
+      <path class="panel" d="M -102 -62 V -34 M -38 -62 V -34 M 26 -62 V -34 M 90 -62 V -34"/>
+      <!-- containers bottom -->
+      <rect class="container" x="-132" y="34" width="60" height="28" rx="4"/>
+      <rect class="container-alt" x="-68" y="34" width="60" height="28" rx="4"/>
+      <rect class="container-warn" x="-4" y="34" width="60" height="28" rx="4"/>
+      <rect class="container" x="60" y="34" width="60" height="28" rx="4"/>
+      <path class="panel" d="M -102 34 V 62 M -38 34 V 62 M 26 34 V 62 M 90 34 V 62"/>
+      <path class="dark" d="M -126 -34 H -110 V -28 H -126 Z M -62 -34 H -46 V -28 H -62 Z M 2 -34 H 18 V -28 H 2 Z M 66 -34 H 82 V -28 H 66 Z M -126 28 H -110 V 34 H -126 Z M -62 28 H -46 V 34 H -62 Z M 2 28 H 18 V 34 H 2 Z M 66 28 H 82 V 34 H 66 Z"/>
+      <!-- hull -->
+      <path class="hull" d="M 206 0 Q 178 -26 130 -30 L -126 -30 L -168 -24 L -184 -14 L -192 0 L -184 14 L -168 24 L -126 30 L 130 30 Q 178 26 206 0 Z"/>
+      <!-- bridge -->
+      <rect class="hull2" x="136" y="-18" width="44" height="36" rx="8"/>
+      <path class="glass" d="M 162 -13 Q 182 -6 188 0 Q 182 6 162 13 Z"/>
+      <path class="panel-strong" d="M 170 -11 V 11"/>
+      <path class="panel" d="M 122 -29 V 29 M 76 -30 V 30 M -118 -22 V 22"/>
+      <path class="trim-soft" d="M 132 -26 L 76 -28 M 132 26 L 76 28"/>
+      <rect class="engine" x="-208" y="-44" width="22" height="88" rx="8"/>
+      <circle class="glow-dot" cx="-206" cy="-36" r="4"/>
+      <circle class="glow-dot" cx="-206" cy="-17" r="4"/>
+      <circle class="glow-dot" cx="-206" cy="17" r="4"/>
+      <circle class="glow-dot" cx="-206" cy="36" r="4"/>
+    </symbol>
+
+    <!-- 10 · Балкер -->
+    <symbol id="ship-bulker" viewBox="-260 -115 520 230">
+      <title>Балкер</title>
+      <path class="exhaust" d="M -210 -34 L -254 -28 L -254 -16 L -210 -22 Z"/>
+      <path class="exhaust" d="M -210 -13 L -254 -10 L -254 -2 L -210 -6 Z"/>
+      <path class="exhaust" d="M -210 6 L -254 2 L -254 10 L -210 13 Z"/>
+      <path class="exhaust" d="M -210 22 L -254 16 L -254 28 L -210 34 Z"/>
+      <!-- outer hull -->
+      <path class="hull" d="M 204 0 Q 170 -36 112 -44 L -72 -58 L -142 -48 L -172 -28 L -186 -10 L -186 10 L -172 28 L -142 48 L -72 58 L 112 44 Q 170 36 204 0 Z"/>
+      <!-- side cargo rows -->
+      <rect class="container" x="-128" y="-50" width="56" height="24" rx="5"/>
+      <rect class="container-alt" x="-68" y="-50" width="56" height="24" rx="5"/>
+      <rect class="container-warn" x="-8" y="-50" width="56" height="24" rx="5"/>
+      <rect class="container" x="52" y="-46" width="52" height="22" rx="5"/>
+      <rect class="container" x="-128" y="26" width="56" height="24" rx="5"/>
+      <rect class="container-alt" x="-68" y="26" width="56" height="24" rx="5"/>
+      <rect class="container-warn" x="-8" y="26" width="56" height="24" rx="5"/>
+      <rect class="container" x="52" y="24" width="52" height="22" rx="5"/>
+      <path class="panel" d="M -100 -50 V -26 M -40 -50 V -26 M 20 -50 V -26 M -100 26 V 50 M -40 26 V 50 M 20 26 V 50"/>
+      <!-- central spine -->
+      <rect class="hull2" x="-152" y="-18" width="242" height="36" rx="10"/>
+      <path class="panel-strong" d="M -126 -18 V 18 M -94 -18 V 18 M -62 -18 V 18 M -30 -18 V 18 M 2 -18 V 18 M 34 -18 V 18 M 66 -18 V 18"/>
+      <!-- bridge -->
+      <rect class="hull2" x="122" y="-15" width="56" height="30" rx="9"/>
+      <path class="glass" d="M 156 -10 Q 178 -5 184 0 Q 178 5 156 10 Z"/>
+      <path class="panel-strong" d="M 166 -8 V 8"/>
+      <!-- defensive turrets -->
+      <circle class="turret" cx="-88" cy="-50" r="6"/>
+      <path class="turret-b" d="M -83 -50 H -60"/>
+      <circle class="turret" cx="-88" cy="50" r="6"/>
+      <path class="turret-b" d="M -83 50 H -60"/>
+      <circle class="turret" cx="42" cy="-50" r="6"/>
+      <path class="turret-b" d="M 47 -50 H 70"/>
+      <circle class="turret" cx="42" cy="50" r="6"/>
+      <path class="turret-b" d="M 47 50 H 70"/>
+      <path class="trim-soft" d="M 178 -20 L 122 -31 M 178 20 L 122 31"/>
+      <rect class="engine" x="-212" y="-38" width="24" height="76" rx="8"/>
+      <circle class="glow-dot" cx="-210" cy="-29" r="3.5"/>
+      <circle class="glow-dot" cx="-210" cy="-8" r="3.5"/>
+      <circle class="glow-dot" cx="-210" cy="8" r="3.5"/>
+      <circle class="glow-dot" cx="-210" cy="29" r="3.5"/>
+    </symbol>
+
+    <!-- 11 · Крейсер -->
+    <symbol id="ship-cruiser" viewBox="-260 -115 520 230">
+      <title>Крейсер</title>
+      <path class="exhaust" d="M -214 -26 L -254 -20 L -254 -10 L -214 -16 Z"/>
+      <path class="exhaust" d="M -214 -9 L -254 -5 L -254 3 L -214 -1 Z"/>
+      <path class="exhaust" d="M -214 1 L -254 -3 L -254 5 L -214 9 Z"/>
+      <path class="exhaust" d="M -214 16 L -254 10 L -254 20 L -214 26 Z"/>
+      <!-- side armor sponsons -->
+      <path class="hull2" d="M -86 -32 L -26 -68 L 92 -64 L 70 -28 Z"/>
+      <path class="hull2" d="M -86 32 L -26 68 L 92 64 L 70 28 Z"/>
+      <path class="panel" d="M -54 -38 L -12 -58 M 6 -40 L 36 -60 M -54 38 L -12 58 M 6 40 L 36 60"/>
+      <path class="trim-line" d="M 20 -63 L 84 -60 M 20 63 L 84 60"/>
+      <!-- hull -->
+      <path class="hull" d="M 224 0 L 174 -18 L 92 -28 L -40 -34 L -132 -32 L -168 -24 L -188 -12 L -192 0 L -188 12 L -168 24 L -132 32 L -40 34 L 92 28 L 174 18 Z"/>
+      <path class="panel" d="M 130 -23 V 23 M 70 -27 V 27 M -42 -32 V 32 M -112 -30 V 30 M -158 -22 V 22"/>
+      <!-- spinal gun -->
+      <rect class="armor" x="86" y="-11" width="44" height="22" rx="6"/>
+      <rect class="gun" x="126" y="-4" width="122" height="8" rx="3"/>
+      <path class="turret-b" d="M 128 0 H 242"/>
+      <!-- bridge -->
+      <rect class="hull2" x="52" y="-16" width="66" height="32" rx="9"/>
+      <path class="glass" d="M 92 -11 Q 116 -6 124 0 Q 116 6 92 11 Z"/>
+      <circle class="dish" cx="70" cy="0" r="8"/>
+      <path class="panel" d="M -34 -32 L 44 -26 M -34 32 L 44 26"/>
+      <!-- sponson turrets -->
+      <circle class="turret" cx="18" cy="-46" r="9"/>
+      <path class="turret-b" d="M 25 -50 H 60 M 25 -42 H 60"/>
+      <circle class="turret" cx="18" cy="46" r="9"/>
+      <path class="turret-b" d="M 25 42 H 60 M 25 50 H 60"/>
+      <circle class="turret" cx="-66" cy="-43" r="8"/>
+      <path class="turret-b" d="M -60 -46 H -28 M -60 -40 H -28"/>
+      <circle class="turret" cx="-66" cy="43" r="8"/>
+      <path class="turret-b" d="M -60 40 H -28 M -60 46 H -28"/>
+      <circle class="turret" cx="-124" cy="0" r="8"/>
+      <path class="turret-b" d="M -118 -3 H -86 M -118 3 H -86"/>
+      <!-- hangar slots -->
+      <rect class="dark" x="-130" y="-30" width="34" height="8" rx="3"/>
+      <rect class="dark" x="-130" y="22" width="34" height="8" rx="3"/>
+      <path class="trim-soft" d="M 170 -16 L 98 -25 M 170 16 L 98 25"/>
+      <rect class="engine" x="-216" y="-32" width="28" height="64" rx="8"/>
+      <circle class="glow-dot" cx="-212" cy="-25" r="3.2"/>
+      <circle class="glow-dot" cx="-212" cy="-8" r="3.2"/>
+      <circle class="glow-dot" cx="-212" cy="8" r="3.2"/>
+      <circle class="glow-dot" cx="-212" cy="25" r="3.2"/>
+    </symbol>
+
+    <!-- 12 · Носитель -->
+    <symbol id="ship-carrier" viewBox="-260 -115 520 230">
+      <title>Носитель</title>
+      <path class="exhaust" d="M -216 -34 L -254 -28 L -254 -16 L -216 -22 Z"/>
+      <path class="exhaust" d="M -216 -13 L -254 -10 L -254 -2 L -216 -6 Z"/>
+      <path class="exhaust" d="M -216 6 L -254 2 L -254 10 L -216 13 Z"/>
+      <path class="exhaust" d="M -216 22 L -254 16 L -254 28 L -216 34 Z"/>
+      <!-- outer hull -->
+      <path class="hull" d="M 206 0 Q 178 -58 112 -70 L -125 -70 L -166 -56 L -186 -30 L -190 0 L -186 30 L -166 56 L -125 70 L 112 70 Q 178 58 206 0 Z"/>
+      <!-- flight deck -->
+      <path class="hull2" d="M 190 0 Q 165 -44 108 -52 L -125 -52 L -160 -40 L -174 0 L -160 40 L -125 52 L 108 52 Q 165 44 190 0 Z"/>
+      <!-- runway markings -->
+      <path class="panel-strong" d="M 164 0 H -142 M 150 -30 H -130 M 150 30 H -130"/>
+      <path d="M -132 0 H 144" fill="none" stroke="#ffc857" stroke-width="2" stroke-dasharray="14 12" stroke-linecap="round" opacity="0.85"/>
+      <path class="trim-soft" d="M 152 -18 V 18 M 142 -18 V 18 M 132 -18 V 18 M -138 -14 V 14 M -148 -10 V 10"/>
+      <!-- island superstructure (offset to top side) -->
+      <rect class="hull2" x="-30" y="-84" width="86" height="30" rx="8"/>
+      <path class="glass" d="M 34 -76 Q 56 -72 62 -69 Q 56 -66 34 -62 Z"/>
+      <path class="panel" d="M -10 -82 V -55 M 12 -82 V -55"/>
+      <circle class="dish" cx="8" cy="-69" r="7"/>
+      <path class="panel-strong" d="M 8 -76 V -96 M -14 -76 V -92"/>
+      <!-- hangar openings -->
+      <rect class="dark" x="-112" y="50" width="52" height="10" rx="3"/>
+      <rect class="dark" x="-48" y="52" width="46" height="9" rx="3"/>
+      <rect class="dark" x="14" y="52" width="46" height="9" rx="3"/>
+      <path class="trim-soft" d="M -108 55 H -64 M -44 56 H -6 M 18 56 H 56"/>
+      <!-- defensive turrets -->
+      <circle class="turret" cx="140" cy="-34" r="6"/>
+      <path class="turret-b" d="M 145 -34 H 166"/>
+      <circle class="turret" cx="140" cy="34" r="6"/>
+      <path class="turret-b" d="M 145 34 H 166"/>
+      <circle class="turret" cx="-82" cy="-40" r="6"/>
+      <path class="turret-b" d="M -77 -40 H -56"/>
+      <circle class="turret" cx="-82" cy="40" r="6"/>
+      <path class="turret-b" d="M -77 40 H -56"/>
+      <circle class="turret" cx="76" cy="-42" r="6"/>
+      <path class="turret-b" d="M 81 -42 H 102"/>
+      <circle class="turret" cx="76" cy="42" r="6"/>
+      <path class="turret-b" d="M 81 42 H 102"/>
+      <rect class="engine" x="-218" y="-38" width="28" height="76" rx="8"/>
+      <circle class="glow-dot" cx="-214" cy="-29" r="3.5"/>
+      <circle class="glow-dot" cx="-214" cy="-9" r="3.5"/>
+      <circle class="glow-dot" cx="-214" cy="9" r="3.5"/>
+      <circle class="glow-dot" cx="-214" cy="29" r="3.5"/>
+    </symbol>
+
+    <!-- 13 · Линкор -->
+    <symbol id="ship-battleship" viewBox="-260 -115 520 230">
+      <title>Линкор</title>
+      <path class="exhaust" d="M -220 -36 L -254 -30 L -254 -18 L -220 -24 Z"/>
+      <path class="exhaust" d="M -220 -13 L -254 -10 L -254 -1 L -220 -4 Z"/>
+      <path class="exhaust" d="M -220 4 L -254 1 L -254 10 L -220 13 Z"/>
+      <path class="exhaust" d="M -220 24 L -254 18 L -254 30 L -220 36 Z"/>
+      <!-- hull -->
+      <path class="hull" d="M 214 0 L 168 -34 L 74 -54 L -64 -58 L -138 -54 L -172 -38 L -186 -18 L -190 0 L -186 18 L -172 38 L -138 54 L -64 58 L 74 54 L 168 34 Z"/>
+      <!-- armored prow plates -->
+      <path class="hull2" d="M 204 0 L 164 -24 L 122 -34 L 122 34 L 164 24 Z"/>
+      <path class="panel-strong" d="M 190 0 L 152 -18 L 108 -27 M 190 0 L 152 18 L 108 27"/>
+      <!-- armor belt lines -->
+      <path class="panel" d="M 92 -50 L 70 -40 M 92 50 L 70 40 M -68 -54 V 54 M -128 -50 V 50"/>
+      <path class="trim-soft" d="M 156 -30 L 96 -46 M 156 30 L 96 46"/>
+      <!-- side hangar slots -->
+      <rect class="dark" x="-116" y="-52" width="40" height="9" rx="3"/>
+      <rect class="dark" x="-116" y="43" width="40" height="9" rx="3"/>
+      <path class="trim-soft" d="M -112 -47.5 H -80 M -112 47.5 H -80"/>
+      <!-- bridge superstructure -->
+      <rect class="hull2" x="66" y="-19" width="56" height="38" rx="9"/>
+      <path class="glass" d="M 100 -13 Q 122 -7 128 0 Q 122 7 100 13 Z"/>
+      <circle class="dish" cx="82" cy="0" r="8"/>
+      <path class="panel-strong" d="M 82 -8 V 8"/>
+      <!-- main turrets -->
+      <circle class="turret" cx="138" cy="0" r="13"/>
+      <path class="turret-b" d="M 149 -5 H 194 M 149 0 H 194 M 149 5 H 194"/>
+      <circle class="turret" cx="28" cy="0" r="13"/>
+      <path class="turret-b" d="M 39 -5 H 86 M 39 0 H 86 M 39 5 H 86"/>
+      <circle class="turret" cx="-72" cy="0" r="13"/>
+      <path class="turret-b" d="M -61 -5 H -16 M -61 0 H -16 M -61 5 H -16"/>
+      <!-- secondary turrets -->
+      <circle class="turret" cx="98" cy="-40" r="8"/>
+      <path class="turret-b" d="M 104 -43 H 130 M 104 -37 H 130"/>
+      <circle class="turret" cx="98" cy="40" r="8"/>
+      <path class="turret-b" d="M 104 37 H 130 M 104 43 H 130"/>
+      <circle class="turret" cx="2" cy="-44" r="8"/>
+      <path class="turret-b" d="M 8 -47 H 34 M 8 -41 H 34"/>
+      <circle class="turret" cx="2" cy="44" r="8"/>
+      <path class="turret-b" d="M 8 41 H 34 M 8 47 H 34"/>
+      <circle class="turret" cx="-104" cy="-40" r="8"/>
+      <path class="turret-b" d="M -98 -43 H -72 M -98 -37 H -72"/>
+      <circle class="turret" cx="-104" cy="40" r="8"/>
+      <path class="turret-b" d="M -98 37 H -72 M -98 43 H -72"/>
+      <rect class="engine" x="-222" y="-42" width="28" height="84" rx="9"/>
+      <circle class="glow-dot" cx="-217" cy="-33" r="3.5"/>
+      <circle class="glow-dot" cx="-217" cy="-11" r="3.5"/>
+      <circle class="glow-dot" cx="-217" cy="11" r="3.5"/>
+      <circle class="glow-dot" cx="-217" cy="33" r="3.5"/>
+    </symbol>
+
+    <!-- 14 · Дредноут -->
+    <symbol id="ship-dreadnought" viewBox="-260 -115 520 230">
+      <title>Дредноут</title>
+      <path class="exhaust" d="M -240 -42 L -258 -44 L -258 -32 L -240 -34 Z"/>
+      <path class="exhaust" d="M -240 -26 L -258 -28 L -258 -16 L -240 -18 Z"/>
+      <path class="exhaust" d="M -240 -10 L -258 -12 L -258 0 L -240 -2 Z"/>
+      <path class="exhaust" d="M -240 2 L -258 0 L -258 12 L -240 10 Z"/>
+      <path class="exhaust" d="M -240 18 L -258 16 L -258 28 L -240 26 Z"/>
+      <path class="exhaust" d="M -240 34 L -258 32 L -258 44 L -240 42 Z"/>
+      <!-- hull -->
+      <path class="hull" d="M 228 0 L 182 -40 L 86 -62 L -60 -68 L -152 -58 L -190 -38 L -204 -18 L -208 0 L -204 18 L -190 38 L -152 58 L -60 68 L 86 62 L 182 40 Z"/>
+      <!-- armor layers -->
+      <path class="hull2" d="M 216 0 L 178 -30 L 132 -44 L 132 44 L 178 30 Z"/>
+      <path class="panel-strong" d="M 202 0 L 168 -24 L 118 -36 M 202 0 L 168 24 L 118 36"/>
+      <path class="panel" d="M -42 -64 V 64 M -108 -60 V 60 M -156 -50 V 50"/>
+      <path class="trim-line" d="M 168 -34 L 94 -54 M 168 34 L 94 54"/>
+      <!-- side bays -->
+      <rect class="dark" x="-132" y="-60" width="48" height="10" rx="3"/>
+      <rect class="dark" x="-132" y="50" width="48" height="10" rx="3"/>
+      <path class="trim-soft" d="M -128 -55 H -90 M -128 55 H -90"/>
+      <!-- central citadel -->
+      <rect class="hull2" x="18" y="-24" width="114" height="48" rx="12"/>
+      <path class="glass" d="M 102 -16 Q 130 -8 137 0 Q 130 8 102 16 Z"/>
+      <path class="panel" d="M 48 -22 V 22 M 74 -22 V 22"/>
+      <circle class="dish" cx="40" cy="0" r="9"/>
+      <circle class="dish" cx="70" cy="0" r="7"/>
+      <path class="panel-strong" d="M 40 -9 V 9"/>
+      <!-- main batteries -->
+      <circle class="turret" cx="152" cy="-32" r="12"/>
+      <path class="turret-b" d="M 162 -36 H 204 M 162 -32 H 204 M 162 -28 H 204"/>
+      <circle class="turret" cx="152" cy="32" r="12"/>
+      <path class="turret-b" d="M 162 28 H 204 M 162 32 H 204 M 162 36 H 204"/>
+      <circle class="turret" cx="58" cy="-45" r="10"/>
+      <path class="turret-b" d="M 66 -48 H 100 M 66 -42 H 100"/>
+      <circle class="turret" cx="58" cy="45" r="10"/>
+      <path class="turret-b" d="M 66 42 H 100 M 66 48 H 100"/>
+      <circle class="turret" cx="-54" cy="0" r="11"/>
+      <path class="turret-b" d="M -45 -4 H -4 M -45 0 H -4 M -45 4 H -4"/>
+      <!-- secondary batteries -->
+      <circle class="turret" cx="-36" cy="-48" r="7"/>
+      <path class="turret-b" d="M -30 -51 H -6 M -30 -45 H -6"/>
+      <circle class="turret" cx="-36" cy="48" r="7"/>
+      <path class="turret-b" d="M -30 45 H -6 M -30 51 H -6"/>
+      <circle class="turret" cx="-116" cy="-46" r="7"/>
+      <path class="turret-b" d="M -110 -49 H -86 M -110 -43 H -86"/>
+      <circle class="turret" cx="-116" cy="46" r="7"/>
+      <path class="turret-b" d="M -110 43 H -86 M -110 49 H -86"/>
+      <circle class="turret" cx="-168" cy="-32" r="6"/>
+      <path class="turret-b" d="M -163 -35 H -142 M -163 -29 H -142"/>
+      <circle class="turret" cx="-168" cy="32" r="6"/>
+      <path class="turret-b" d="M -163 29 H -142 M -163 35 H -142"/>
+      <!-- shield emitters -->
+      <circle class="glow-dot" cx="-176" cy="0" r="4"/>
+      <circle class="glow-dot" cx="-90" cy="0" r="4"/>
+      <circle class="glow-dot" cx="14" cy="-34" r="3"/>
+      <circle class="glow-dot" cx="14" cy="34" r="3"/>
+      <!-- engines -->
+      <rect class="engine" x="-240" y="-44" width="30" height="88" rx="10"/>
+      <circle class="glow-dot" cx="-233" cy="-38" r="2.8"/>
+      <circle class="glow-dot" cx="-233" cy="-22" r="2.8"/>
+      <circle class="glow-dot" cx="-233" cy="-6" r="2.8"/>
+      <circle class="glow-dot" cx="-233" cy="6" r="2.8"/>
+      <circle class="glow-dot" cx="-233" cy="22" r="2.8"/>
+      <circle class="glow-dot" cx="-233" cy="38" r="2.8"/>
+    </symbol>
+  </defs>
+
+  <!-- sheet background -->
+  <rect width="1600" height="1710" fill="url(#bg)"/>
+  <rect width="1600" height="1710" fill="url(#grid)"/>
+  <rect x="20" y="20" width="1560" height="1670" rx="26" fill="none" stroke="#6fd4ff" stroke-opacity="0.22" stroke-width="1.5"/>
+
+  <!-- header -->
+  <text x="40" y="50" class="kicker">STARSU // ВЕКТОРНЫЙ АТЛАС КОРПУСОВ</text>
+  <text x="40" y="90" class="headline">Корабли Starfinder</text>
+  <text x="1560" y="64" text-anchor="end" class="subline">14 типов корпусов · SVG · масштабируемая графика</text>
+  <text x="1560" y="88" text-anchor="end" class="cell-id">blueprint / top-down / nose right</text>
+  <line x1="40" y1="108" x2="1560" y2="108" stroke="#6fd4ff" stroke-opacity="0.25"/>
+
+  <!-- row 1 -->
+  <g transform="translate(40 128)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">01</text>
+    <text x="48" y="31" class="cell-name">Гонщик</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">МАЛЕНЬКИЙ</text>
+    <use href="#ship-racer" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 01 · RACER</text>
+  </g>
+  <g transform="translate(552 128)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">02</text>
+    <text x="48" y="31" class="cell-name">Перехватчик</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">МАЛЕНЬКИЙ</text>
+    <use href="#ship-interceptor" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 02 · INTERCEPTOR</text>
+  </g>
+  <g transform="translate(1064 128)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">03</text>
+    <text x="48" y="31" class="cell-name">Истребитель</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">МАЛЕНЬКИЙ</text>
+    <use href="#ship-fighter" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 03 · FIGHTER</text>
+  </g>
+
+  <!-- row 2 -->
+  <g transform="translate(40 442)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">04</text>
+    <text x="48" y="31" class="cell-name">Шаттл</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">НЕБОЛЬШОЙ</text>
+    <use href="#ship-shuttle" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 04 · SHUTTLE</text>
+  </g>
+  <g transform="translate(552 442)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">05</text>
+    <text x="48" y="31" class="cell-name">Лёгкий грузовик</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">НЕБОЛЬШОЙ</text>
+    <use href="#ship-light-freighter" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 05 · LIGHT FREIGHTER</text>
+  </g>
+  <g transform="translate(1064 442)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">06</text>
+    <text x="48" y="31" class="cell-name">Исследователь</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">СРЕДНИЙ</text>
+    <use href="#ship-explorer" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 06 · EXPLORER</text>
+  </g>
+
+  <!-- row 3 -->
+  <g transform="translate(40 756)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">07</text>
+    <text x="48" y="31" class="cell-name">Транспортник</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">СРЕДНИЙ</text>
+    <use href="#ship-transport" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 07 · TRANSPORT</text>
+  </g>
+  <g transform="translate(552 756)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">08</text>
+    <text x="48" y="31" class="cell-name">Разрушитель</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">КРУПНЫЙ</text>
+    <use href="#ship-destroyer" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 08 · DESTROYER</text>
+  </g>
+  <g transform="translate(1064 756)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">09</text>
+    <text x="48" y="31" class="cell-name">Тяжёлый грузовик</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">КРУПНЫЙ</text>
+    <use href="#ship-heavy-freighter" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 09 · HEAVY FREIGHTER</text>
+  </g>
+
+  <!-- row 4 -->
+  <g transform="translate(40 1070)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">10</text>
+    <text x="48" y="31" class="cell-name">Балкер</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">ОГРОМНЫЙ</text>
+    <use href="#ship-bulker" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 10 · BULKER</text>
+  </g>
+  <g transform="translate(552 1070)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">11</text>
+    <text x="48" y="31" class="cell-name">Крейсер</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">ОГРОМНЫЙ</text>
+    <use href="#ship-cruiser" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 11 · CRUISER</text>
+  </g>
+  <g transform="translate(1064 1070)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">12</text>
+    <text x="48" y="31" class="cell-name">Носитель</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">ГИГАНТСКИЙ</text>
+    <use href="#ship-carrier" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 12 · CARRIER</text>
+  </g>
+
+  <!-- row 5 (centered) -->
+  <g transform="translate(288 1384)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">13</text>
+    <text x="48" y="31" class="cell-name">Линкор</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">ГИГАНТСКИЙ</text>
+    <use href="#ship-battleship" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 13 · BATTLESHIP</text>
+  </g>
+  <g transform="translate(800 1384)">
+    <rect width="494" height="298" rx="18" fill="#081b35" fill-opacity="0.72" stroke="#6fd4ff" stroke-opacity="0.22"/>
+    <text x="20" y="30" class="cell-idx">14</text>
+    <text x="48" y="31" class="cell-name">Дредноут</text>
+    <text x="474" y="30" text-anchor="end" class="cell-size">КОЛОССАЛЬНЫЙ</text>
+    <use href="#ship-dreadnought" x="22" y="50" width="450" height="199"/>
+    <text x="20" y="278" class="cell-id">FRAME 14 · DREADNOUGHT</text>
+  </g>
+</svg>
