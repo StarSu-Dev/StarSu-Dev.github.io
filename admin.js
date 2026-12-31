@@ -82,9 +82,6 @@
 
   function renderLogin(message = "") {
     app.innerHTML = `<div class="admin-login">
-      <p class="muted">Вход по токену GitHub для репозитория <strong>${esc(cfg.repo)}</strong>.
-      Нужен fine-grained токен с правами <strong>Contents: Read and write</strong> и <strong>Issues: Read and write</strong>
-      (или classic-токен со scope <code>repo</code>). Токен хранится только в этом браузере.</p>
       ${message ? `<p class="err" role="alert">${esc(message)}</p>` : ""}
       <form id="admin-login-form" class="admin-form">
         <label>Токен GitHub
@@ -92,8 +89,6 @@
         </label>
         <div class="edit-actions"><button type="submit" class="primary">Войти</button></div>
       </form>
-      <p class="muted"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Создать fine-grained токен</a>
-      · ветка заданий: <code>${esc(cfg.branch)}</code></p>
     </div>`;
     const form = $("#admin-login-form");
     form.addEventListener("submit", async (e) => {
