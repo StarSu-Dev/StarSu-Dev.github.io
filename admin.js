@@ -3,13 +3,41 @@
   const app = $("#admin-app");
   if (!app) return;
   const cfg = JSON.parse($("#admin-config").textContent);
+  const apiUrl = (cfg.apiUrl || "").replace(/\/+$/, "");
+  const apiMode = Boolean(apiUrl);
   const api = "https://api.github.com";
   const TOKEN_KEY = "starsu-admin-token";
-  let token = localStorage.getItem(TOKEN_KEY) || "";
+  const SESSION_KEY = "starsu-admin-session";
+  let token = localStorage.getItem(apiMode ? SESSION_KEY : TOKEN_KEY) || "";
   let issuesCache = [];
 
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  async function apiFetch(path, opts = {}, useAuth = true) {
+    let res;
+    try {
+      res = await fetch(apiUrl + path, {
+        ...opts,
+        headers: {
+          ...(opts.body ? { "Content-Type": "application/json" } : {}),
+          ...(useAuth && token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(opts.headers || {}),
+        },
+      });
+    } catch {
+      const err = new Error("Не удалось связаться с сервером правок.");
+      err.network = true;
+      throw err;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || `Сервер правок: ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
 
   async function gh(path, opts = {}) {
     const res = await fetch(api + path, {
@@ -37,6 +65,14 @@
     if (err.status === 403) return "Токен не имеет нужных прав или GitHub ограничил запросы.";
     if (err.status === 401) return "Токен не подошёл или истёк.";
     return err.message;
+  }
+
+  function explainError(err) {
+    if (!apiMode) return explainApiError(err);
+    if (err.status === 401) return err.message || "Неверный пароль или сессия истекла.";
+    if (err.status === 503) return err.message || "Сервер правок не настроен.";
+    if (err.status === 403) return err.message || "Доступ запрещён.";
+    return err.message || "Сервер правок недоступен.";
   }
 
   function extractFence(body, heading) {
@@ -84,7 +120,7 @@
     app.innerHTML = `<div class="admin-login">
       ${message ? `<p class="err" role="alert">${esc(message)}</p>` : ""}
       <form id="admin-login-form" class="admin-form">
-        <label>Токен GitHub
+        <label>${apiMode ? "Пароль" : "Токен GitHub"}
           <input type="password" name="token" autocomplete="off" required value="${esc(token)}">
         </label>
         <div class="edit-actions"><button type="submit" class="primary">Войти</button></div>
@@ -99,6 +135,18 @@
       btn.disabled = true;
       btn.textContent = "Проверка…";
       const prev = token;
+      if (apiMode) {
+        try {
+          const data = await apiFetch("/api/admin/login", { method: "POST", body: JSON.stringify({ password: value }) }, false);
+          token = data.token;
+          localStorage.setItem(SESSION_KEY, token);
+          await loadApiList();
+        } catch (err) {
+          token = prev;
+          renderLogin(explainError(err));
+        }
+        return;
+      }
       token = value;
       try {
         await gh(`/repos/${cfg.repo}`);
@@ -111,11 +159,11 @@
     });
   }
 
-  function notice(text) {
+  function notice(text, cls = "ok") {
     const el = $("#admin-notice");
     if (el) {
       el.textContent = text;
-      el.className = "ok";
+      el.className = cls;
     }
   }
 
@@ -154,9 +202,19 @@
       p.comment ? `<p><strong>Комментарий:</strong> ${esc(p.comment)}</p>` : "",
       p.author ? `<p class="muted"><strong>Автор:</strong> ${esc(p.author)}${p.contact ? ` · <strong>Контакт:</strong> ${esc(p.contact)}` : ""}</p>` : "",
     ].join("");
+    const api = issue.__api;
+    const warning = api && !api.targetExists
+      ? `<p class="err">Цель правки не найдена (блок или ячейка удалены).</p>`
+      : api && api.stale
+        ? `<p class="err">Текст страницы изменился после подачи — принять можно только с изменениями.</p>`
+        : "";
+    const headingRef = issue.html_url
+      ? `<a href="${esc(issue.html_url)}" target="_blank" rel="noopener">№${issue.number}</a>`
+      : `№${issue.number}`;
     return `<section class="suggestion-card" data-issue="${issue.number}">
-      <h2><a href="${esc(issue.html_url)}" target="_blank" rel="noopener">№${issue.number}</a> · ${esc(title)}</h2>
+      <h2>${headingRef} · ${esc(title)}</h2>
       <p class="muted">${esc(time)} ${login ? `· ${esc(login)}` : ""} · ${metaBits}</p>
+      ${warning}
       ${extra}
       <p><strong>Было:</strong></p><pre class="suggestion-text">${esc(p.base)}</pre>
       <p><strong>Предлагается:</strong></p><pre class="suggestion-text">${esc(p.proposed)}</pre>
@@ -168,7 +226,7 @@
         <button type="button" class="primary" data-act="accept">Принять</button>
         <button type="button" data-act="toggle-edit">Изменить и принять</button>
         <button type="button" data-act="reject">Отклонить</button>
-        <a class="button-link" href="${esc(issue.html_url)}" target="_blank" rel="noopener">GitHub</a>
+        ${issue.html_url ? `<a class="button-link" href="${esc(issue.html_url)}" target="_blank" rel="noopener">GitHub</a>` : ""}
       </div>
       <p class="muted" data-status aria-live="polite"></p>
     </section>`;
@@ -246,19 +304,23 @@
         setBusy(true);
         setStatus("Отклоняем…");
         try {
-          await gh(`/repos/${cfg.repo}/issues/${issue.number}/comments`, {
-            method: "POST",
-            body: JSON.stringify({ body: "Отклонено модератором." }),
-          });
-          await gh(`/repos/${cfg.repo}/issues/${issue.number}`, {
-            method: "PATCH",
-            body: JSON.stringify({ state: "closed", state_reason: "not_planned" }),
-          });
+          if (apiMode) {
+            await apiFetch(`/api/admin/suggestions/${issue.number}`, { method: "POST", body: JSON.stringify({ action: "reject" }) });
+          } else {
+            await gh(`/repos/${cfg.repo}/issues/${issue.number}/comments`, {
+              method: "POST",
+              body: JSON.stringify({ body: "Отклонено модератором." }),
+            });
+            await gh(`/repos/${cfg.repo}/issues/${issue.number}`, {
+              method: "PATCH",
+              body: JSON.stringify({ state: "closed", state_reason: "not_planned" }),
+            });
+          }
           card.remove();
           notice(`Правка №${issue.number} отклонена.`);
           maybeEmpty();
         } catch (err) {
-          setStatus(explainApiError(err), "err");
+          setStatus(explainError(err), "err");
           setBusy(false);
         }
         return;
@@ -272,8 +334,20 @@
       }
       const action = act === "apply-edit" ? "edit" : "accept";
       setBusy(true);
-      setStatus("Отправляем правку на применение…");
+      setStatus(apiMode ? "Отправляем решение…" : "Отправляем правку на применение…");
       try {
+        if (apiMode) {
+          const body = action === "edit" ? { action: "edit", text: finalText } : { action: "accept" };
+          const data = await apiFetch(`/api/admin/suggestions/${issue.number}`, { method: "POST", body: JSON.stringify(body) });
+          card.remove();
+          if (data.publish && data.publish.ok === false) {
+            notice(`Правка №${issue.number} применена в базе, но не опубликована: ${data.publish.error || "ошибка git push"}`, "err");
+          } else {
+            notice(`Правка №${issue.number} применена — сайт обновится через пару минут.`);
+          }
+          maybeEmpty();
+          return;
+        }
         await queueApply(issue, p, action, finalText);
         setStatus("Применяется… GitHub Actions обновит сайт в течение пары минут.");
         const outcome = await waitApply(issue.number);
@@ -286,16 +360,39 @@
           setBusy(false);
         }
       } catch (err) {
-        setStatus(explainApiError(err), "err");
+        setStatus(explainError(err), "err");
         setBusy(false);
       }
     });
   }
 
+  function apiSuggestionToIssue(s) {
+    return {
+      number: s.id,
+      title: `Правка: ${s.entityTitle || "Запись"} — ${s.typeLabel || s.type || ""}`,
+      created_at: s.createdAt,
+      html_url: null,
+      __parsed: {
+        page: s.pageUrl || "",
+        type: s.typeLabel || s.type || "",
+        kind: s.targetKind,
+        id: s.targetId,
+        base: s.baseText,
+        proposed: s.proposedText,
+        comment: s.comment || "",
+        author: s.authorName || "",
+        contact: s.contact || "",
+      },
+      __api: s,
+    };
+  }
+
   function renderIssues() {
+    const scope = apiMode
+      ? "сервер правок"
+      : `${esc(cfg.repo)} <span class="muted">(ветка ${esc(cfg.branch)})</span>`;
     app.innerHTML = `<div class="admin-bar">
-        <div><strong>Открытых правок: ${issuesCache.length}</strong> · ${esc(cfg.repo)}
-          <span class="muted">(ветка ${esc(cfg.branch)})</span></div>
+        <div><strong>Открытых правок: ${issuesCache.length}</strong> · ${scope}</div>
         <div class="edit-actions">
           <button type="button" id="admin-refresh">Обновить</button>
           <button type="button" id="admin-logout">Выйти</button>
@@ -304,15 +401,38 @@
       <p id="admin-notice" class="muted" aria-live="polite"></p>
       ${issuesCache.length ? issuesCache.map(renderCard).join("") : '<p class="muted">Открытых предложений правок нет.</p>'}`;
     $("#admin-refresh").addEventListener("click", renderList);
-    $("#admin-logout").addEventListener("click", () => {
+    $("#admin-logout").addEventListener("click", async () => {
+      if (apiMode) {
+        try { await apiFetch("/api/admin/logout", { method: "POST" }); } catch { /* сессия истечёт сама */ }
+      }
       localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(SESSION_KEY);
       token = "";
       renderLogin();
     });
     issuesCache.forEach(bindCard);
   }
 
+  async function loadApiList() {
+    app.innerHTML = '<p class="muted">Загрузка правок…</p>';
+    try {
+      const data = await apiFetch("/api/admin/suggestions");
+      issuesCache = (data.suggestions || []).map(apiSuggestionToIssue);
+      renderIssues();
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        localStorage.removeItem(SESSION_KEY);
+        token = "";
+        return renderLogin(explainError(err));
+      }
+      app.innerHTML = `<p class="err">${esc(explainError(err))}</p>
+        <div class="edit-actions"><button type="button" id="admin-retry">Повторить</button></div>`;
+      $("#admin-retry").addEventListener("click", loadApiList);
+    }
+  }
+
   async function renderList() {
+    if (apiMode) return loadApiList();
     app.innerHTML = '<p class="muted">Загрузка правок…</p>';
     try {
       const issues = await gh(`/repos/${cfg.repo}/issues?state=open&per_page=100&sort=created&direction=desc`);
@@ -334,6 +454,10 @@
 
   async function boot() {
     if (!token) return renderLogin();
+    if (apiMode) {
+      await loadApiList();
+      return;
+    }
     try {
       await gh(`/repos/${cfg.repo}`);
     } catch (err) {
