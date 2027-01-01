@@ -224,6 +224,29 @@ thead th:first-child { z-index: 3; }
 .chip:hover { border-color: var(--accent); }
 .chip[aria-pressed] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 
+/* Специализация класса (подкласс) */
+.spec-section {
+  margin: 1.1rem 0 1.3rem; padding: .85rem 1rem;
+  border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow-sm);
+}
+.spec-head { display: flex; flex-wrap: wrap; gap: .45rem .75rem; align-items: center; }
+.spec-label { font-weight: 700; color: var(--fg); }
+.spec-select {
+  flex: 1 1 14rem; min-width: 0; min-height: 44px; padding: .5rem .7rem;
+  border: 1px solid var(--line-strong); border-radius: .55rem;
+  background: var(--bg); color: var(--fg); font: inherit;
+}
+.spec-select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.spec-hint { margin: .4rem 0 0; font-size: .86rem; }
+.spec-info { margin-top: .7rem; padding-top: .65rem; border-top: 1px dashed var(--line); }
+.spec-info p { margin: .45rem 0; }
+.spec-block { margin: .85rem 0 0; }
+.spec-block > h4 { margin: 0 0 .2rem; }
+.spec-block > p:first-of-type { margin-top: .25rem; }
+.spec-statline { margin: .35rem 0 .5rem; }
+.spec-h1-suffix { color: var(--accent); }
+.spec-noscript { margin-top: .85rem; padding-top: .65rem; border-top: 1px dashed var(--line); }
+
 /* Текстовые блоки статей */
 .entity p, .entity li { line-height: 1.68; }
 .entity > p, .entity > ul, .entity > ol { margin: .75rem 0; }

@@ -42,6 +42,48 @@
     if (savedOpt && chips.some((ch) => ch.dataset.option === savedOpt)) apply(savedOpt);
   });
 
+  // Специализация класса (подкласс): выбор показывает описание выбранной специализации.
+  const specDataEl = document.getElementById("specialization-data");
+  const specSelect = document.getElementById("specSelect");
+  if (specDataEl && specSelect) {
+    const data = JSON.parse(specDataEl.textContent);
+    const article = document.querySelector("article.entity");
+    const h1 = article?.querySelector(".entity-head h1");
+    const info = document.getElementById("spec-info");
+    const baseTitle = document.title;
+    const setSpecParam = (slug) => {
+      const url = new URL(location);
+      if (slug) url.searchParams.set("spec", slug);
+      else url.searchParams.delete("spec");
+      history.replaceState(null, "", url);
+    };
+    const apply = (slug, opts = {}) => {
+      const { updateUrl = true } = opts;
+      if (h1) $$(".spec-h1-suffix", h1).forEach((n) => n.remove());
+      const spec = data.specializations.find((s) => s.slug === slug) || null;
+      specSelect.value = spec ? spec.slug : "";
+      if (!spec) {
+        document.title = baseTitle;
+        if (info) { info.hidden = true; info.innerHTML = ""; }
+        if (updateUrl) setSpecParam("");
+        return;
+      }
+      if (updateUrl) setSpecParam(spec.slug);
+      if (h1) {
+        const suffix = document.createElement("span");
+        suffix.className = "spec-h1-suffix";
+        suffix.textContent = " · " + spec.title;
+        h1.appendChild(suffix);
+      }
+      document.title = `${data.title} · ${spec.title} — Класс`;
+      if (info) { info.innerHTML = spec.noteHtml; info.hidden = false; }
+    };
+    specSelect.addEventListener("change", () => apply(specSelect.value));
+    window.addEventListener("popstate", () => apply(new URLSearchParams(location.search).get("spec") || "", { updateUrl: false }));
+    const initial = new URLSearchParams(location.search).get("spec") || "";
+    if (initial || specSelect.value) apply(initial, { updateUrl: Boolean(initial) });
+  }
+
   // Раздел: клиентская фильтрация по встроенному списку (работает и на GitHub Pages).
   const sectionData = document.getElementById("section-data");
   const list = document.getElementById("entity-list");
