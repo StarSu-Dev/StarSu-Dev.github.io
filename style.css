@@ -313,6 +313,7 @@ a.spec-link:hover { color: color-mix(in srgb, var(--ok) 80%, var(--fg)); }
 }
 .theorems-section .exploit-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .adaptations-section .exploit-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.knacks-section .exploit-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 
 /* Поля изучения класса */
 .fields-section { margin: .85rem 0 1.4rem; display: grid; gap: .85rem; }
@@ -429,6 +430,36 @@ a.spec-link:hover { color: color-mix(in srgb, var(--ok) 80%, var(--fg)); }
 .niche-ability > p { margin: .4rem 0 0; font-size: .92rem; line-height: 1.6; }
 .niche-ability > ul, .niche-ability > ol { margin: .4rem 0 0; padding-left: 1.2rem; }
 .niche-ability > ul li, .niche-ability > ol li { margin: .22rem 0; font-size: .92rem; line-height: 1.55; }
+
+/* Нанитные факультеты наноцита */
+.faculties-section { margin: .85rem 0 1.4rem; display: grid; gap: .85rem; }
+.faculties-intro p { margin: .2rem 0; }
+.faculties-grid { display: grid; gap: .9rem; }
+.faculty-card {
+  border: 1px solid var(--line); border-radius: .8rem; background: var(--card);
+  padding: .9rem 1.05rem 1rem; box-shadow: var(--shadow-sm);
+}
+.faculty-card:target { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
+.entity .faculty-card > h3 {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
+  margin: 0 0 .35rem; font-size: 1.2rem; color: var(--accent);
+}
+.entity .faculty-card > h3 .anchor { color: var(--muted); }
+.faculty-blurb { margin: .25rem 0 .6rem; font-size: .92rem; color: var(--muted); line-height: 1.6; }
+.faculty-techniques { display: grid; gap: .6rem; margin-top: .7rem; }
+.faculty-technique {
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  border-radius: .6rem; background: color-mix(in srgb, var(--accent) 4%, var(--bg));
+  padding: .6rem .75rem .7rem;
+}
+.faculty-technique:has(> h4:target) { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.entity .faculty-technique > h4 {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem;
+  margin: 0 0 .25rem; font-size: .98rem;
+}
+.faculty-technique > p { margin: .4rem 0 0; font-size: .92rem; line-height: 1.6; }
+.faculty-technique > ul, .faculty-technique > ol { margin: .4rem 0 0; padding-left: 1.2rem; }
+.faculty-technique > ul li, .faculty-technique > ol li { margin: .22rem 0; font-size: .92rem; line-height: 1.55; }
 
 /* Текстовые блоки статей */
 .entity p, .entity li { line-height: 1.68; }
