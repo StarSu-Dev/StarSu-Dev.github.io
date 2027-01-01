@@ -42,7 +42,7 @@
     if (savedOpt && chips.some((ch) => ch.dataset.option === savedOpt)) apply(savedOpt);
   });
 
-  // Специализация класса (подкласс): выбор показывает описание выбранной специализации.
+  // Специализация класса (подкласс): выбор добавляет особенности в страницу и таблицу прогрессии.
   const specDataEl = document.getElementById("specialization-data");
   const specSelect = document.getElementById("specSelect");
   if (specDataEl && specSelect) {
@@ -51,20 +51,26 @@
     const h1 = article?.querySelector(".entity-head h1");
     const info = document.getElementById("spec-info");
     const baseTitle = document.title;
+    const specEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const setSpecParam = (slug) => {
       const url = new URL(location);
       if (slug) url.searchParams.set("spec", slug);
       else url.searchParams.delete("spec");
+      if (url.hash.startsWith("#spec-")) url.hash = "";
       history.replaceState(null, "", url);
     };
-    const apply = (slug, opts = {}) => {
-      const { updateUrl = true } = opts;
+    const clean = () => {
+      if (article) $$("[data-spec-injected], [data-spec-link-added]", article).forEach((n) => n.remove());
       if (h1) $$(".spec-h1-suffix", h1).forEach((n) => n.remove());
+      document.title = baseTitle;
+      if (info) { info.hidden = true; info.innerHTML = ""; }
+    };
+    const apply = (slug, opts = {}) => {
+      const { updateUrl = true, scrollToHash = false } = opts;
+      clean();
       const spec = data.specializations.find((s) => s.slug === slug) || null;
       specSelect.value = spec ? spec.slug : "";
       if (!spec) {
-        document.title = baseTitle;
-        if (info) { info.hidden = true; info.innerHTML = ""; }
         if (updateUrl) setSpecParam("");
         return;
       }
@@ -76,12 +82,111 @@
         h1.appendChild(suffix);
       }
       document.title = `${data.title} · ${spec.title} — Класс`;
-      if (info) { info.innerHTML = spec.noteHtml; info.hidden = false; }
+      if (info) {
+        info.innerHTML = spec.noteHtml || "";
+        info.hidden = !spec.noteHtml;
+      }
+
+      if (article && data.progressionBlockId != null) {
+        const table = article.querySelector(`.table-wrap[data-block-id="${data.progressionBlockId}"] table`);
+        if (table) {
+          let colIdx = -1;
+          for (const tr of table.querySelectorAll("thead tr")) {
+            let col = 0;
+            for (const th of tr.children) {
+              const span = Number(th.getAttribute("colspan") || 1);
+              if (colIdx < 0 && /особенност|прочее/i.test(th.textContent || "")) colIdx = col;
+              col += span;
+            }
+            if (colIdx >= 0) break;
+          }
+          if (colIdx < 0) colIdx = 1;
+          const byLevel = new Map();
+          spec.features.forEach((f) => {
+            for (const lv of f.levels || []) {
+              if (!byLevel.has(lv)) byLevel.set(lv, []);
+              byLevel.get(lv).push(f);
+            }
+          });
+          table.querySelectorAll("tbody tr").forEach((tr) => {
+            const first = tr.children[0];
+            const lv = parseInt((first?.textContent || "").trim(), 10);
+            const list = byLevel.get(lv);
+            const cell = tr.children[colIdx];
+            if (!list || !cell) return;
+            if ((cell.textContent || "").trim()) {
+              const sep = document.createElement("span");
+              sep.className = "spec-sep";
+              sep.setAttribute("data-spec-link-added", "");
+              sep.textContent = " · ";
+              cell.appendChild(sep);
+            }
+            const wrap = document.createElement("span");
+            wrap.className = "spec-cell-links";
+            wrap.setAttribute("data-spec-link-added", "");
+            list.forEach((f, i) => {
+              if (i) {
+                const s = document.createElement("span");
+                s.className = "spec-sep";
+                s.textContent = " · ";
+                wrap.appendChild(s);
+              }
+              const a = document.createElement("a");
+              a.href = "#" + f.id;
+              a.className = "spec-link";
+              a.textContent = f.shortTitle;
+              a.title = `Специализация «${spec.title}»: ${f.shortTitle}`;
+              wrap.appendChild(a);
+            });
+            cell.appendChild(wrap);
+          });
+        }
+      }
+
+      if (article) {
+        const featuresEnd = document.getElementById("spec-features-end");
+        const featEls = data.classFeatures.map((cf) => document.getElementById(cf.anchor));
+        const inserts = spec.features.map((f, order) => {
+          const lvl = f.levels?.length ? Math.min(...f.levels) : Infinity;
+          let idx = -1;
+          data.classFeatures.forEach((cf, i) => {
+            if (!cf.levels.length) return;
+            if (Math.min(...cf.levels) <= lvl) idx = i;
+          });
+          let boundary = featuresEnd;
+          let pos = data.classFeatures.length;
+          if (idx >= 0 && idx + 1 < featEls.length && featEls[idx + 1]) {
+            boundary = featEls[idx + 1];
+            pos = idx + 1;
+          } else if (idx < 0 && featEls[0]) {
+            boundary = featEls[0];
+            pos = 0;
+          }
+          return { f, order, boundary, pos };
+        }).sort((a, b) => a.pos - b.pos || a.order - b.order);
+        for (const { f, boundary } of inserts) {
+          const node = document.createElement("section");
+          node.className = "spec-feat-card";
+          node.id = f.id;
+          node.setAttribute("data-spec-injected", "");
+          const badge = f.badge ? ` <span class="spec-badge">${specEsc(f.badge)}</span>` : "";
+          node.innerHTML = `<h3>${f.titleHtml}${badge}<a class="anchor" href="#${specEsc(f.id)}" aria-label="Ссылка на раздел">#</a></h3>
+<p class="statline spec-statline"><strong>[${specEsc(f.levelText)}]</strong></p>
+<div class="spec-feat-body">${f.bodyHtml}</div>`;
+          if (boundary && boundary.parentNode) boundary.parentNode.insertBefore(node, boundary);
+          else article.appendChild(node);
+        }
+      }
+
+      if (scrollToHash && location.hash.startsWith("#spec-")) {
+        const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) target.scrollIntoView({ block: "start" });
+      }
     };
     specSelect.addEventListener("change", () => apply(specSelect.value));
     window.addEventListener("popstate", () => apply(new URLSearchParams(location.search).get("spec") || "", { updateUrl: false }));
     const initial = new URLSearchParams(location.search).get("spec") || "";
-    if (initial || specSelect.value) apply(initial, { updateUrl: Boolean(initial) });
+    if (initial || specSelect.value) apply(initial, { updateUrl: Boolean(initial), scrollToHash: true });
   }
 
   // Раздел: клиентская фильтрация по встроенному списку (работает и на GitHub Pages).
