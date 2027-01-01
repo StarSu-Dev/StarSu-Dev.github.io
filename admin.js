@@ -4,7 +4,11 @@
   if (!app) return;
   const cfg = JSON.parse($("#admin-config").textContent);
   const apiUrl = (cfg.apiUrl || "").replace(/\/+$/, "");
-  const apiMode = Boolean(apiUrl);
+  if (!apiUrl) {
+    app.innerHTML = '<div class="admin-login"><p class="err" role="alert">Сервер правок не настроен: при сборке сайта не задан адрес сервера (STARSU_SUGGEST_API).</p></div>';
+    return;
+  }
+  const apiMode = true;
   const api = "https://api.github.com";
   const TOKEN_KEY = "starsu-admin-token";
   const SESSION_KEY = "starsu-admin-session";

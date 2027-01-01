@@ -163,9 +163,8 @@
     const targetsEl = $("#edit-targets");
     const editTargets = targetsEl ? JSON.parse(targetsEl.textContent) : {};
     const editMode = editCfg?.mode;
-    const githubMode = editMode === "github";
     const apiMode = editMode === "api";
-    const staticMode = githubMode || apiMode;
+    const staticMode = apiMode;
     let target = null;
     let openedAt = 0;
     // Панель форматирования текста: обёртки для поддерживаемой разметки и вставка ссылок.
@@ -273,7 +272,7 @@
         statusEl.textContent = "";
         statusEl.className = "muted";
         textarea.value = text;
-        targetEl.textContent = (kind === "cell" ? "Ячейка таблицы" : "Блок текста") + (githubMode ? " · черновик на GitHub" : "");
+        targetEl.textContent = kind === "cell" ? "Ячейка таблицы" : "Блок текста";
         editDialog.showModal();
         textarea.focus();
         return;
@@ -310,95 +309,40 @@
         if (!proposed || proposed === target.base.trim()) { statusEl.textContent = "Текст не изменён — нечего отправлять."; statusEl.className = "err"; return; }
         if (proposed.length > target.base.length * 2 + 500) { statusEl.textContent = "Изменение слишком крупное — разбейте его на части."; statusEl.className = "err"; return; }
         if ((proposed.match(/\[\[/g) || []).length > 30) { statusEl.textContent = "Слишком много ссылок в тексте."; statusEl.className = "err"; return; }
-        if (apiMode) {
-          if (!editCfg.apiUrl) { statusEl.textContent = "Отправка правок временно недоступна."; statusEl.className = "err"; return; }
-          submit.disabled = true;
-          try {
-            const res = await fetch(`${editCfg.apiUrl.replace(/\/+$/, "")}/api/suggest`, {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify({
-                targetKind: target.kind,
-                targetId: Number(target.id),
-                type: form.elements.type.value,
-                baseText: target.base,
-                proposedText: proposed,
-                comment: form.elements.comment.value.trim(),
-                authorName: form.elements.authorName.value.trim(),
-                contact: form.elements.contact.value.trim(),
-                creditOk: form.elements.creditOk.checked,
-                entityTitle: editCfg.entityTitle,
-                entityPath: editCfg.entityPath,
-                elapsedMs: Date.now() - openedAt,
-                honeypot: form.elements.website.value,
-              }),
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-              statusEl.textContent = data.error ?? "Не удалось отправить правку.";
-              statusEl.className = "err";
-              return;
-            }
-            statusEl.className = "ok";
-            statusEl.textContent = `Правка №${data.id} отправлена модератору на проверку. Спасибо!`;
-          } catch {
-            statusEl.textContent = "Не удалось связаться с сервером правок.";
+        if (!editCfg.apiUrl) { statusEl.textContent = "Отправка правок пока не подключена."; statusEl.className = "err"; return; }
+        submit.disabled = true;
+        try {
+          const res = await fetch(`${editCfg.apiUrl.replace(/\/+$/, "")}/api/suggest`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              targetKind: target.kind,
+              targetId: Number(target.id),
+              type: form.elements.type.value,
+              baseText: target.base,
+              proposedText: proposed,
+              comment: form.elements.comment.value.trim(),
+              authorName: form.elements.authorName.value.trim(),
+              contact: form.elements.contact.value.trim(),
+              creditOk: form.elements.creditOk.checked,
+              entityTitle: editCfg.entityTitle,
+              entityPath: editCfg.entityPath,
+              elapsedMs: Date.now() - openedAt,
+              honeypot: form.elements.website.value,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            statusEl.textContent = data.error ?? "Не удалось отправить правку.";
             statusEl.className = "err";
-          } finally { submit.disabled = false; }
-          return;
-        }
-        const typeLabel = form.elements.type.selectedOptions[0]?.textContent?.trim() || form.elements.type.value;
-        const pageUrl = location.origin + (editCfg.entityPath || location.pathname);
-        const fence = (s) => {
-          const runs = s.match(/`+/g) || [];
-          const ticks = "`".repeat(Math.max(3, ...runs.map((r) => r.length + 1)));
-          return `${ticks}\n${s}\n${ticks}`;
-        };
-        const lines = [
-          `**Страница:** ${pageUrl}`,
-          `**Тип правки:** ${typeLabel}`,
-          `**Объект:** ${target.kind === "cell" ? "ячейка таблицы" : "блок"} \`${target.kind}:${target.id}\``,
-        ];
-        const comment = form.elements.comment.value.trim();
-        if (comment) lines.push(`**Комментарий:** ${comment}`);
-        const name = form.elements.authorName.value.trim();
-        if (name) lines.push(`**Автор:** ${name}${form.elements.creditOk.checked ? " (можно указать на странице «Участники»)" : ""}`);
-        const contact = form.elements.contact.value.trim();
-        if (contact) lines.push(`**Контакт:** ${contact}`);
-        lines.push("", "### Было", fence(target.base), "", "### Предлагается", fence(proposed));
-        const body = lines.join("\n");
-        const title = `Правка: ${editCfg.entityTitle} — ${typeLabel}`;
-        const newIssue = `https://github.com/${editCfg.repo}/issues/new`;
-        const fullUrl = `${newIssue}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-        const link = document.createElement("a");
-        link.target = "_blank";
-        link.rel = "noopener";
-        if (fullUrl.length <= 7500) {
-          window.open(fullUrl, "_blank", "noopener");
-          link.href = fullUrl;
-          link.textContent = "Открыть ещё раз";
+            return;
+          }
           statusEl.className = "ok";
-          statusEl.textContent = "Открыт черновик на GitHub — проверьте текст и нажмите «Create issue». ";
-          statusEl.append(link);
-        } else {
-          const shortUrl = `${newIssue}?title=${encodeURIComponent(title)}`;
-          window.open(shortUrl, "_blank", "noopener");
-          link.href = shortUrl;
-          link.textContent = "Открыть GitHub";
-          let copied = false;
-          try { await navigator.clipboard.writeText(body); copied = true; } catch { /* буфер недоступен */ }
-          const fb = document.createElement("textarea");
-          fb.id = "edit-fallback";
-          fb.rows = 6;
-          fb.readOnly = true;
-          fb.value = body;
-          statusEl.after(fb);
-          statusEl.className = copied ? "ok" : "err";
-          statusEl.textContent = copied
-            ? "Текст правки слишком длинный для ссылки — он скопирован в буфер обмена. Вставьте его в описание обращения на GitHub. "
-            : "Текст правки слишком длинный для ссылки — скопируйте его из поля ниже и вставьте в описание обращения на GitHub. ";
-          statusEl.append(link);
-        }
+          statusEl.textContent = `Правка №${data.id} отправлена модератору на проверку. Спасибо!`;
+        } catch {
+          statusEl.textContent = "Не удалось связаться с сервером правок.";
+          statusEl.className = "err";
+        } finally { submit.disabled = false; }
         return;
       }
       submit.disabled = true;
