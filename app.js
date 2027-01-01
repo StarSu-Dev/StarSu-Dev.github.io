@@ -48,6 +48,7 @@
   if (sectionData && list) {
     const data = JSON.parse(sectionData.textContent);
     const items = data.items;
+    const base = data.base ?? "";
     const norm = (s) => s.toLowerCase().replace(/ё/g, "е");
     const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const itemHtml = (it) => {
@@ -56,8 +57,8 @@
         : `<span class="thumb thumb-empty" aria-hidden="true">${escHtml(it.title.slice(0, 1).toUpperCase())}</span>`;
       const badge = it.sourceCode ? `<span class="source-badge" title="${escHtml(it.sourceTitle ?? it.sourceCode)}">${escHtml(it.sourceCode)}</span>` : "";
       return data.withThumbs
-        ? `<li><a class="entity-card" href="/${data.route}/${escHtml(it.slug)}"><span class="thumb-wrap">${thumb}${badge}</span><span class="entity-card-body"><span class="entity-name">${escHtml(it.title)}</span>${it.titleEn ? `<span class="entity-name-en muted">${escHtml(it.titleEn)}</span>` : ""}${it.meta ? `<span class="muted">${escHtml(it.meta)}</span>` : ""}</span></a></li>`
-        : `<li><a href="/${data.route}/${escHtml(it.slug)}">${escHtml(it.title)}</a>${it.titleEn ? ` <span class="muted">${escHtml(it.titleEn)}</span>` : ""}${it.meta ? ` <span class="muted">${escHtml(it.meta)}</span>` : ""}</li>`;
+        ? `<li><a class="entity-card" href="${base}/${data.route}/${escHtml(it.slug)}"><span class="thumb-wrap">${thumb}${badge}</span><span class="entity-card-body"><span class="entity-name">${escHtml(it.title)}</span>${it.titleEn ? `<span class="entity-name-en muted">${escHtml(it.titleEn)}</span>` : ""}${it.meta ? `<span class="muted">${escHtml(it.meta)}</span>` : ""}</span></a></li>`
+        : `<li><a href="${base}/${data.route}/${escHtml(it.slug)}">${escHtml(it.title)}</a>${it.titleEn ? ` <span class="muted">${escHtml(it.titleEn)}</span>` : ""}${it.meta ? ` <span class="muted">${escHtml(it.meta)}</span>` : ""}</li>`;
     };
     const render = () => {
       const params = new URLSearchParams(location.search);
@@ -134,7 +135,7 @@
   // Поиск на лету (FR-8). На статике /api/search недоступен — тихо пропускаем.
   const input = document.querySelector('.searchbox input[name="q"], .section-filters input[name="q"]');
   const live = $("#live-results");
-  if (input && live && input.closest('form[action="/search"], .searchbox')) {
+  if (input && live && location.pathname === "/search") {
     let timer, last = input.value;
     input.addEventListener("input", () => {
       clearTimeout(timer);

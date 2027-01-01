@@ -465,6 +465,7 @@
   function initUI() {
     const root = document.getElementById("starship-builder");
     if (!root) return;
+    const basePath = root.dataset.base ?? "";
     let state = loadInitialState();
     let stats = computeStats(state);
     state = stats.state;
@@ -1055,7 +1056,7 @@ ${modifierParts.map((p) => `<li>${esc(p)}</li>`).join("")}
 <summary>Расход ЕМ</summary>
 <ul>${emRows || `<li><span>Нет потребителей</span><span>0 ЕМ</span></li>`}<li class="total"><span>Итого</span><span>${s.emUsed} / ${s.emProduced} ЕМ</span></li></ul>
 </details>
-<p class="builder-hint">Правила: <a href="/starships/sozdanie-zvezdolyotov">«Создание звездолётов»</a>, <a href="/starships/kosmicheskiy-boy">«Космический бой»</a>.</p>
+<p class="builder-hint">Правила: <a href="${basePath}/starships/sozdanie-zvezdolyotov">«Создание звездолётов»</a>, <a href="${basePath}/starships/kosmicheskiy-boy">«Космический бой»</a>.</p>
 </div>`;
     }
 

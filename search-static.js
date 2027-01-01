@@ -9,7 +9,8 @@
   if (!q) { results.innerHTML = "<p>Введите запрос: поиск работает по русским и английским названиям и по тексту.</p>"; return; }
 
   const norm = (s) => s.toLowerCase().replace(/ё/g, "е");
-  fetch("/search-index.json").then((r) => r.json()).then(({ dict, items }) => {
+  const base = new URL(".", document.currentScript.src).pathname.replace(/\/$/, "");
+  fetch(base + "/search-index.json").then((r) => r.json()).then(({ dict, items }) => {
     const stem = (w) => dict[norm(w)] ?? norm(w);
     const words = q.match(/[\p{L}\p{N}]+/gu)?.slice(0, 8) ?? [];
     const stems = words.map(stem);

@@ -344,8 +344,12 @@
           const body = action === "edit" ? { action: "edit", text: finalText } : { action: "accept" };
           const data = await apiFetch(`/api/admin/suggestions/${issue.number}`, { method: "POST", body: JSON.stringify(body) });
           card.remove();
-          if (data.publish && data.publish.ok === false) {
-            notice(`Правка №${issue.number} применена в базе, но не опубликована: ${data.publish.error || "ошибка git push"}`, "err");
+          if (data.rebuild && data.rebuild.ok === false) {
+            notice(`Правка №${issue.number} применена в базе, но сайт не пересобрался: ${data.rebuild.error || "ошибка сервера"}`, "err");
+          } else if (data.publish && data.publish.ok === false) {
+            notice(`Правка №${issue.number} применена${data.rebuild?.ok ? " и сайт обновлён" : ""}, но не отправлена в git: ${data.publish.error || "ошибка git push"}`, "err");
+          } else if (data.rebuild?.ok) {
+            notice(`Правка №${issue.number} применена — сайт обновлён.`);
           } else {
             notice(`Правка №${issue.number} применена — сайт обновится через пару минут.`);
           }
