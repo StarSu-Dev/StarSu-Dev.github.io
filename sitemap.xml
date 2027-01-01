@@ -272,7 +272,7 @@
   <url><loc>https://starsu-dev.github.io/starships/sozdanie-zvezdolyotov/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://starsu-dev.github.io/rules/izobretatel/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://starsu-dev.github.io/classes/vangard/</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://starsu-dev.github.io/rules/klassy/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/rules/klassy/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://starsu-dev.github.io/classes/mekhanik/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://starsu-dev.github.io/classes/mistik/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://starsu-dev.github.io/classes/operativnik/</loc><lastmod>2026-12-04</lastmod></url>
@@ -537,4 +537,59 @@
   <url><loc>https://starsu-dev.github.io/feats/ekspert/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://starsu-dev.github.io/feats/ekstrasensornaya-sila/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://starsu-dev.github.io/rules/ekzokorteks/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/abolitsionist-androidov/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/okhotnik-za-anomaliyami/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/mudrets-arkanamiruma/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/vdokhnovitel-aspisa/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/ubiytsa/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/audiotsit/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/augmentirovannyy/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/boevoy-lider/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/boevoy-tsvetok/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/boevoy-koordinator/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/kommandos/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/konsultant/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/uchyonyy-tsikla/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/spetsialist-po-glubinnym-kulturam/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/glubinnyy-issledovatel/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/polevoy-agent-direktivy-9/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/uchenik-nepodvizhnosti/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/bozhestvennyy-chempion/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/spetsialist-po-doshko/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/izbrannik-entropii/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/spetsialist-po-shpionazhu/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/vozvyshennyy-chempion/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/letopisets-ekspeditsiy/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/reshala/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/volnyy-torgovets/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/khaktivist/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/dlan-vsekoda/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/instinktivnyy-metafizik/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/nastavnik/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/kalistokrat/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/svetoigrok/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/trener-vysshey-ligi/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/posrednik/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/medik/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/upravlyayushchiy-zverintsem/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/frenicheskiy-adept/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/pilot-silovoy-broni/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/psikhicheskiy-sharlatan/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/psikhicheskiy-detektiv/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/gonshchik/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/runicheskiy-razoritel/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/inspektor-po-bezopasnosti/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/spetsialist-shkoly-magii/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/tsenturion-nebesnogo-plameni/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/issledovatel-sna/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/infozhokey-zvyozdnykh-iskateley/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/pervoprokhodets-zvyozdnykh-iskateley/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/zvyozdnyy-rytsar/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/zvyozdnyy-pevets/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/zvyozdnyy-korabel/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/ofitser-blyustiteley/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/infiltrator-blyustiteley/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/stoykiy-blyustitel/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/taumaturgicheskiy-trigger/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://starsu-dev.github.io/archetypes/profsoyuznyy-organizator/</loc><lastmod>2027-01-01</lastmod></url>
 </urlset>
