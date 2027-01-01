@@ -52,6 +52,16 @@
     const info = document.getElementById("spec-info");
     const baseTitle = document.title;
     const specEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const classSkillsList = () => {
+      if (!article) return null;
+      const heading = [...article.querySelectorAll("h2")].find((h) => /классовые навыки/i.test(h.textContent || ""));
+      if (!heading) return null;
+      for (let el = heading.nextElementSibling; el; el = el.nextElementSibling) {
+        if (el.tagName === "UL" || el.tagName === "OL") return el;
+        if (/^H[1-6]$/.test(el.tagName)) break;
+      }
+      return null;
+    };
     const setSpecParam = (slug) => {
       const url = new URL(location);
       if (slug) url.searchParams.set("spec", slug);
@@ -60,7 +70,10 @@
       history.replaceState(null, "", url);
     };
     const clean = () => {
-      if (article) $$("[data-spec-injected], [data-spec-link-added]", article).forEach((n) => n.remove());
+      if (article) {
+        $$("[data-spec-injected], [data-spec-link-added]", article).forEach((n) => n.remove());
+        $$("[data-spec-skill]", article).forEach((n) => { n.classList.remove("spec-skill"); n.removeAttribute("data-spec-skill"); });
+      }
       if (h1) $$(".spec-h1-suffix", h1).forEach((n) => n.remove());
       document.title = baseTitle;
       if (info) { info.hidden = true; info.innerHTML = ""; }
@@ -85,6 +98,17 @@
       if (info) {
         info.innerHTML = spec.noteHtml || "";
         info.hidden = !spec.noteHtml;
+      }
+      const skillList = classSkillsList();
+      if (skillList) {
+        const norm = (s) => String(s).toLowerCase().replace(/ё/g, "е");
+        const wanted = new Set((spec.skills || []).map(norm));
+        $$("li", skillList).forEach((li) => {
+          const label = (li.textContent || "").split("(")[0].trim();
+          if (!wanted.has(norm(label))) return;
+          li.classList.add("spec-skill");
+          li.setAttribute("data-spec-skill", "");
+        });
       }
 
       if (article && data.progressionBlockId != null) {

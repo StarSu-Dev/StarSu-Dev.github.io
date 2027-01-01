@@ -268,6 +268,12 @@ a.spec-link { color: var(--accent); font-weight: 600; text-decoration-thickness:
 a.spec-link:hover { color: var(--accent-hover); }
 .spec-sep { color: var(--muted); }
 .spec-feat-card:target { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.entity ul li.spec-skill {
+  color: var(--ok); font-weight: 600;
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  border-radius: .35rem; padding: .12rem .45rem; margin-left: -.45rem;
+}
+.entity ul li.spec-skill::marker { color: var(--ok); }
 
 /* Текстовые блоки статей */
 .entity p, .entity li { line-height: 1.68; }
