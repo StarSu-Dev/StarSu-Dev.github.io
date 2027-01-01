@@ -312,6 +312,7 @@ a.spec-link:hover { color: color-mix(in srgb, var(--ok) 80%, var(--fg)); }
   font-size: .66rem; font-weight: 700; letter-spacing: .04em;
 }
 .theorems-section .exploit-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.adaptations-section .exploit-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 
 /* Поля изучения класса */
 .fields-section { margin: .85rem 0 1.4rem; display: grid; gap: .85rem; }
@@ -366,6 +367,68 @@ a.spec-link:hover { color: color-mix(in srgb, var(--ok) 80%, var(--fg)); }
 .field-breakthrough > p { margin: .4rem 0 0; font-size: .92rem; line-height: 1.6; }
 .field-breakthrough > ul, .field-breakthrough > ol { margin: .4rem 0 0; padding-left: 1.2rem; }
 .field-breakthrough > ul li, .field-breakthrough > ol li { margin: .22rem 0; font-size: .92rem; line-height: 1.55; }
+
+/* Ниши эволюциониста */
+.niches-section { margin: .85rem 0 1.4rem; display: grid; gap: .85rem; }
+.niches-intro p { margin: .2rem 0; }
+.niches-grid { display: grid; gap: .9rem; }
+.niche-card {
+  border: 1px solid var(--line); border-radius: .8rem; background: var(--card);
+  padding: .9rem 1.05rem 1rem; box-shadow: var(--shadow-sm);
+}
+.niche-card:target { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
+.entity .niche-card > h3 {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
+  margin: 0 0 .35rem; font-size: 1.2rem; color: var(--accent);
+}
+.entity .niche-card > h3 .anchor { color: var(--muted); }
+.niche-blurb { margin: .25rem 0 .6rem; font-size: .92rem; color: var(--muted); line-height: 1.6; }
+.niche-meta { display: flex; flex-wrap: wrap; gap: .45rem; margin: .5rem 0 .6rem; }
+.niche-meta-item {
+  display: inline-flex; align-items: baseline; gap: .4rem; padding: .22rem .6rem;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--bg);
+  font-size: .82rem;
+}
+.niche-meta-label {
+  color: var(--muted); font-size: .68rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.niche-meta-value { font-weight: 600; }
+.niche-effect {
+  margin: .5rem 0; padding: .55rem .7rem; border-radius: .55rem;
+  border: 1px solid var(--line); border-left: 3px solid var(--line-strong); background: var(--bg);
+}
+.niche-instinct {
+  border-color: color-mix(in srgb, var(--ok) 30%, var(--line));
+  border-left-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 7%, var(--bg));
+}
+.niche-drawback {
+  border-color: color-mix(in srgb, var(--gold) 35%, var(--line));
+  border-left-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 8%, var(--bg));
+}
+.niche-instinct .field-chip { border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.niche-drawback .field-chip { border-color: color-mix(in srgb, var(--gold) 40%, transparent); background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--gold); }
+.niche-effect-body { margin-top: .3rem; }
+.niche-effect-body p { margin: .35rem 0 0; font-size: .92rem; line-height: 1.6; }
+.niche-effect-body p:first-child { margin-top: 0; }
+.niche-effect-body ul, .niche-effect-body ol { margin: .35rem 0 0; padding-left: 1.2rem; }
+.niche-effect-body li { margin: .18rem 0; font-size: .92rem; line-height: 1.55; }
+.niche-abilities { display: grid; gap: .6rem; margin-top: .7rem; }
+.niche-ability {
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  border-radius: .6rem; background: color-mix(in srgb, var(--accent) 4%, var(--bg));
+  padding: .6rem .75rem .7rem;
+}
+.niche-ability:has(> h4:target) { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.entity .niche-ability > h4 {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem;
+  margin: 0 0 .25rem; font-size: .98rem;
+}
+.niche-ability > p { margin: .4rem 0 0; font-size: .92rem; line-height: 1.6; }
+.niche-ability > ul, .niche-ability > ol { margin: .4rem 0 0; padding-left: 1.2rem; }
+.niche-ability > ul li, .niche-ability > ol li { margin: .22rem 0; font-size: .92rem; line-height: 1.55; }
 
 /* Текстовые блоки статей */
 .entity p, .entity li { line-height: 1.68; }
