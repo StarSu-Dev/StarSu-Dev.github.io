@@ -3,7 +3,7 @@
   --bg: #fbfbfd; --fg: #1b2230; --muted: #657083; --accent: #5a3cc4; --accent-hover: #472ea8;
   --accent-soft: #eee9fb; --on-accent: #ffffff; --gold: #a46a12;
   --line: #dfe3ea; --line-strong: #c8ced9; --card: #f4f5f9; --card-2: #eef0f6;
-  --th-bg: #e9e7f5; --th-first-bg: #f1f0f8; --callout: #eef2fb; --broken: #b3261e; --ok: #2e7d32;
+  --th-bg: #e9e7f5; --th-first-bg: #f1f0f8; --callout: #eef2fb; --broken: #b3261e; --ok: #2e7d32; --arch: #1f7a4d;
   --glow: rgba(90, 60, 196, .07); --shadow-sm: 0 1px 2px rgba(20, 26, 40, .06); --shadow-md: 0 12px 30px rgba(20, 26, 40, .12); --shadow-lg: 0 18px 48px rgba(20, 26, 40, .22);
   --max: 90rem;
 }
@@ -12,7 +12,7 @@
     --bg: #0e121a; --fg: #e7ebf2; --muted: #939eaf; --accent: #b49bff; --accent-hover: #c7b3ff;
     --accent-soft: #241f38; --on-accent: #161126; --gold: #e0b060;
     --line: #2a3342; --line-strong: #3a4558; --card: #151b25; --card-2: #1a2130;
-    --th-bg: #1b2330; --th-first-bg: #171e2a; --callout: #182234; --broken: #ff8a80; --ok: #81c784;
+    --th-bg: #1b2330; --th-first-bg: #171e2a; --callout: #182234; --broken: #ff8a80; --ok: #81c784; --arch: #7fd6a4;
     --glow: rgba(140, 110, 255, .14); --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35); --shadow-md: 0 14px 34px rgba(0, 0, 0, .45); --shadow-lg: 0 18px 48px rgba(0, 0, 0, .55);
   }
 }
@@ -20,7 +20,7 @@
   --bg: #0e121a; --fg: #e7ebf2; --muted: #939eaf; --accent: #b49bff; --accent-hover: #c7b3ff;
   --accent-soft: #241f38; --on-accent: #161126; --gold: #e0b060;
   --line: #2a3342; --line-strong: #3a4558; --card: #151b25; --card-2: #1a2130;
-  --th-bg: #1b2330; --th-first-bg: #171e2a; --callout: #182234; --broken: #ff8a80; --ok: #81c784;
+  --th-bg: #1b2330; --th-first-bg: #171e2a; --callout: #182234; --broken: #ff8a80; --ok: #81c784; --arch: #7fd6a4;
   --glow: rgba(140, 110, 255, .14); --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35); --shadow-md: 0 14px 34px rgba(0, 0, 0, .45); --shadow-lg: 0 18px 48px rgba(0, 0, 0, .55);
 }
 
@@ -223,6 +223,68 @@ thead th:first-child { z-index: 3; }
 }
 .chip:hover { border-color: var(--accent); }
 .chip[aria-pressed] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+/* Архетипы в карточке класса (как на PF1) */
+.arch-section {
+  margin: 1.1rem 0 1.3rem; padding: .85rem 1rem;
+  border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow-sm);
+}
+.arch-head { display: flex; flex-wrap: wrap; gap: .45rem .75rem; align-items: center; }
+.arch-label { font-weight: 700; color: var(--fg); }
+.arch-select {
+  flex: 1 1 14rem; min-width: 0; min-height: 44px; padding: .5rem .7rem;
+  border: 1px solid var(--line-strong); border-radius: .55rem;
+  background: var(--bg); color: var(--fg); font: inherit;
+}
+.arch-select:focus { border-color: var(--arch); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--arch) 22%, transparent); }
+.arch-hint { margin: .4rem 0 0; font-size: .86rem; }
+.arch-info { margin-top: .7rem; padding-top: .65rem; border-top: 1px dashed var(--line); }
+.arch-info p { margin: .45rem 0; }
+.arch-prereq {
+  margin: .6rem 0; padding: .55rem .8rem; border-left: 3px solid var(--gold); border-radius: .45rem;
+  background: color-mix(in srgb, var(--gold) 9%, var(--bg));
+}
+.arch-prereq > strong { display: block; margin-bottom: .15rem; font-size: .88rem; }
+.arch-prereq p { margin: .25rem 0; }
+.arch-summary { font-size: .93rem; color: var(--muted); }
+.arch-more { margin: .55rem 0 0; font-size: .9rem; }
+.arch-more a { font-weight: 600; }
+.arch-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .55rem; font-size: .8rem; color: var(--muted); }
+.arch-swatch { display: inline-block; width: .65rem; height: .65rem; border-radius: .15rem; background: var(--arch); vertical-align: -1px; }
+.arch-swatch.class-swatch { background: var(--accent); }
+.arch-badge {
+  display: inline-block; vertical-align: middle; margin-left: .15rem; padding: .1rem .45rem;
+  border: 1px solid color-mix(in srgb, var(--arch) 35%, transparent); border-radius: 999px;
+  background: color-mix(in srgb, var(--arch) 14%, transparent); color: var(--arch);
+  font-size: .66rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+}
+.arch-badge-opt {
+  border-color: color-mix(in srgb, var(--gold) 40%, transparent);
+  background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--gold);
+}
+.arch-h1-suffix { color: var(--arch); }
+a.arch-link { color: var(--arch); font-weight: 600; text-decoration-thickness: .09em; }
+a.arch-link:hover { color: color-mix(in srgb, var(--arch) 78%, var(--fg)); }
+.arch-sep { color: var(--muted); }
+.arch-origin { margin: .35rem 0 1rem; font-size: .9rem; color: var(--muted); }
+.arch-feat-card {
+  margin: 1.6rem 0; padding: .85rem 1rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--arch) 34%, var(--line));
+  border-left: 4px solid var(--arch); border-radius: .75rem;
+  background: color-mix(in srgb, var(--arch) 6%, var(--card));
+  scroll-margin-top: 4rem;
+}
+.arch-feat-card > h3 { margin: .1rem 0 .35rem; }
+.arch-feat-card > p, .arch-feat-body > p { margin: .55rem 0; }
+.arch-feat-body > ul, .arch-feat-body > ol { margin: .5rem 0; }
+.arch-feat-group {
+  margin: 0 0 .2rem; color: var(--arch); font-size: .72rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.arch-group-lead { margin: 0 0 .45rem; font-size: .9rem; color: var(--muted); }
+.arch-group-lead p { margin: .25rem 0; }
+.arch-statline { background: color-mix(in srgb, var(--arch) 12%, var(--bg)); border-left-color: var(--arch); }
+.arch-feat-card:target { box-shadow: 0 0 0 3px color-mix(in srgb, var(--arch) 30%, transparent); }
 
 /* Текстовые блоки статей */
 .entity p, .entity li { line-height: 1.68; }
