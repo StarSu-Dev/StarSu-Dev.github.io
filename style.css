@@ -248,26 +248,26 @@ thead th:first-child { z-index: 3; }
 .spec-noscript { margin-top: .85rem; padding-top: .65rem; border-top: 1px dashed var(--line); }
 .spec-feat-card {
   margin: 1.6rem 0; padding: .85rem 1rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
-  border-left: 4px solid var(--accent); border-radius: .75rem;
-  background: color-mix(in srgb, var(--accent) 6%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--ok) 34%, var(--line));
+  border-left: 4px solid var(--ok); border-radius: .75rem;
+  background: color-mix(in srgb, var(--ok) 6%, var(--card));
 }
 .spec-feat-card > h3 { margin: .1rem 0 .35rem; }
 .spec-feat-card > p, .spec-feat-body > p { margin: .55rem 0; }
 .spec-feat-body > h4 { margin: .5rem 0 .25rem; }
 .spec-feat-body > ul, .spec-feat-body > ol { margin: .5rem 0; }
-.spec-feat-card .statline { background: color-mix(in srgb, var(--accent) 12%, var(--bg)); border-left-color: var(--accent); }
+.spec-feat-card .statline { background: color-mix(in srgb, var(--ok) 12%, var(--bg)); border-left-color: var(--ok); }
 .spec-feat-card .spec-statline { margin: .65rem 0; }
 .spec-badge {
   display: inline-block; vertical-align: middle; margin-left: .15rem; padding: .1rem .45rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); border-radius: 999px;
+  background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok);
   font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
 }
-a.spec-link { color: var(--accent); font-weight: 600; text-decoration-thickness: .09em; }
-a.spec-link:hover { color: var(--accent-hover); }
+a.spec-link { color: var(--ok); font-weight: 600; text-decoration-thickness: .09em; }
+a.spec-link:hover { color: color-mix(in srgb, var(--ok) 80%, var(--fg)); }
 .spec-sep { color: var(--muted); }
-.spec-feat-card:target { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.spec-feat-card:target { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 30%, transparent); }
 .entity ul li.spec-skill {
   color: var(--ok); font-weight: 600;
   background: color-mix(in srgb, var(--ok) 12%, transparent);
