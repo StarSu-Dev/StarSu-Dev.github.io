@@ -311,6 +311,61 @@ a.spec-link:hover { color: color-mix(in srgb, var(--ok) 80%, var(--fg)); }
   background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent);
   font-size: .66rem; font-weight: 700; letter-spacing: .04em;
 }
+.theorems-section .exploit-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+
+/* Поля изучения класса */
+.fields-section { margin: .85rem 0 1.4rem; display: grid; gap: .85rem; }
+.fields-intro p { margin: .2rem 0; }
+.fields-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: .8rem; align-items: start;
+}
+.field-card {
+  border: 1px solid var(--line); border-radius: .75rem; background: var(--card);
+  padding: .8rem .95rem .9rem; box-shadow: var(--shadow-sm);
+}
+.field-card:target { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
+.entity .field-card > h3 {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem;
+  margin: 0 0 .35rem; font-size: 1.05rem; color: var(--accent);
+}
+.entity .field-card > h3 .anchor { color: var(--muted); }
+.field-blurb { margin: .25rem 0 .55rem; font-size: .9rem; color: var(--muted); line-height: 1.55; }
+.field-effect {
+  margin: .45rem 0; padding: .5rem .65rem; border-radius: .55rem;
+  border: 1px solid var(--line); border-left: 3px solid var(--line-strong); background: var(--bg);
+}
+.field-effect-booster {
+  border-color: color-mix(in srgb, var(--ok) 30%, var(--line));
+  border-left-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 7%, var(--bg));
+}
+.field-effect-inhibitor {
+  border-color: color-mix(in srgb, var(--gold) 35%, var(--line));
+  border-left-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 8%, var(--bg));
+}
+.field-chip {
+  display: inline-block; padding: .08rem .45rem; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card); color: var(--fg);
+  font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+}
+.field-effect-booster .field-chip { border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.field-effect-inhibitor .field-chip { border-color: color-mix(in srgb, var(--gold) 40%, transparent); background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--gold); }
+.field-effect p { margin: .3rem 0 0; font-size: .92rem; line-height: 1.6; }
+.field-breakthrough-note { margin: .65rem 0 .25rem; font-size: .84rem; color: var(--muted); font-style: italic; }
+.field-breakthrough {
+  margin-top: .5rem; padding: .55rem .65rem .6rem; border-radius: .55rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+}
+.entity .field-breakthrough > h4 {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem;
+  margin: 0 0 .25rem; font-size: .95rem;
+}
+.field-breakthrough > p { margin: .4rem 0 0; font-size: .92rem; line-height: 1.6; }
+.field-breakthrough > ul, .field-breakthrough > ol { margin: .4rem 0 0; padding-left: 1.2rem; }
+.field-breakthrough > ul li, .field-breakthrough > ol li { margin: .22rem 0; font-size: .92rem; line-height: 1.55; }
 
 /* Текстовые блоки статей */
 .entity p, .entity li { line-height: 1.68; }
