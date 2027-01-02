@@ -483,6 +483,24 @@ a.spec-link:hover { color: color-mix(in srgb, var(--ok) 80%, var(--fg)); }
 .sfs { display: inline-block; margin: .2rem 0 0; padding: .25rem .6rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .82rem; font-weight: 600; }
 .statline { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: .5rem; padding: .65rem .85rem; margin: 1rem 0; font-weight: 600; }
 .statline strong { font-weight: 700; }
+.spell-meta {
+  background: color-mix(in srgb, var(--card) 82%, var(--accent-soft));
+  border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  border-radius: .7rem; padding: .7rem .9rem; margin: .2rem 0 1.1rem;
+}
+.spell-classes { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .55rem; }
+.spell-badge {
+  display: inline-block; padding: .2rem .55rem; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-size: .78rem; font-weight: 600; line-height: 1.35;
+}
+.spell-fields {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: .35rem 1rem; margin: 0; align-items: start;
+}
+.spell-fields > div { display: flex; gap: .35rem; align-items: baseline; min-width: 0; font-size: .86rem; line-height: 1.45; }
+.spell-fields dt { flex: none; color: var(--muted); font-weight: 550; }
+.spell-fields dt::after { content: ":"; }
+.spell-fields dd { margin: 0; min-width: 0; color: var(--fg); }
 .callout { background: var(--callout); border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); border-left: 4px solid var(--accent); border-radius: .55rem; padding: .7rem .9rem; margin: 1rem 0; }
 .callout[data-callout="warning"], .callout[data-callout="caution"] { border-left-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--bg)); }
 .callout[data-callout="tip"], .callout[data-callout="success"] { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--bg)); }
