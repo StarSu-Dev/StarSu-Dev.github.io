@@ -501,6 +501,8 @@ a.spec-link:hover { color: color-mix(in srgb, var(--ok) 80%, var(--fg)); }
 .spell-fields dt { flex: none; color: var(--muted); font-weight: 550; }
 .spell-fields dt::after { content: ":"; }
 .spell-fields dd { margin: 0; min-width: 0; color: var(--fg); }
+.spell-fields > div.wide { grid-column: 1 / -1; }
+.banner-links { display: flex; flex-wrap: wrap; gap: .5rem; }
 .callout { background: var(--callout); border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); border-left: 4px solid var(--accent); border-radius: .55rem; padding: .7rem .9rem; margin: 1rem 0; }
 .callout[data-callout="warning"], .callout[data-callout="caution"] { border-left-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--bg)); }
 .callout[data-callout="tip"], .callout[data-callout="success"] { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--bg)); }
