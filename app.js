@@ -222,6 +222,7 @@
     const base = data.base ?? "";
     const norm = (s) => s.toLowerCase().replace(/ё/g, "е");
     const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const collator = new Intl.Collator("ru");
     const itemHtml = (it) => {
       const thumb = it.img
         ? `<img class="thumb" src="${escHtml(it.img)}" alt="" loading="lazy" decoding="async">`
@@ -234,11 +235,11 @@
     const render = () => {
       const params = new URLSearchParams(location.search);
       const q = norm((params.get("q") ?? "").trim());
-      const active = data.filters.map((f) => [f.key, params.get(f.key) ?? ""].filter(Boolean));
+      const active = data.filters.map((f) => [f.key, params.get(f.key) ?? ""]).filter(([, val]) => Boolean(val));
       const shown = items.filter((it) => {
         if (q && !norm(it.title).includes(q) && !(it.meta && norm(it.meta).includes(q))) return false;
         return active.every(([key, val]) => it.values[key]?.some((v) => norm(v) === norm(val)));
-      });
+      }).sort((a, b) => collator.compare(a.title, b.title));
       list.innerHTML = shown.map(itemHtml).join("") || '<li class="muted">Ничего не найдено.</li>';
       // Синхронизируем поля формы и вкладки с адресом (FR-10).
       const form = list.closest("article, main, body").querySelector(".section-filters") ?? document.querySelector(".section-filters");
