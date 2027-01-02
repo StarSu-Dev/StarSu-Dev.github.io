@@ -170,6 +170,24 @@
       if (article) {
         const featuresEnd = document.getElementById("spec-features-end");
         const featEls = data.classFeatures.map((cf) => document.getElementById(cf.anchor));
+        const insertionPoint = (boundary) => {
+          if (!boundary) return null;
+          const featureCard = boundary.closest?.(".class-feature-card");
+          if (featureCard) {
+            const heading = featureCard.querySelector(":scope > h3");
+            if (boundary === heading) return { parent: featureCard.parentNode, before: featureCard };
+            const sub = boundary.closest(".class-subfeature");
+            if (sub && featureCard.contains(sub)) return { parent: sub.parentNode, before: sub };
+            return { parent: featureCard.parentNode, before: featureCard };
+          }
+          const card = boundary.closest?.(".exploit-card, .gift-ability, .gift-card, .field-breakthrough, .faculty-technique, .niche-ability");
+          if (card) {
+            const container = card.closest(".exploit-grid, .gifts-grid, .faculty-techniques, .niche-abilities");
+            if (container && card.parentNode === container) return { parent: container, before: card };
+            return { parent: card.parentNode, before: card };
+          }
+          return boundary.parentNode ? { parent: boundary.parentNode, before: boundary } : null;
+        };
         const inserts = spec.features.map((f, order) => {
           const lvl = f.levels?.length ? Math.min(...f.levels) : Infinity;
           let idx = -1;
@@ -190,14 +208,15 @@
         }).sort((a, b) => a.pos - b.pos || a.order - b.order);
         for (const { f, boundary } of inserts) {
           const node = document.createElement("section");
-          node.className = "spec-feat-card";
+          node.className = "spec-feat-card class-feature-card";
           node.id = f.id;
           node.setAttribute("data-spec-injected", "");
           const badge = f.badge ? ` <span class="spec-badge">${specEsc(f.badge)}</span>` : "";
           node.innerHTML = `<h3>${f.titleHtml}${badge}<a class="anchor" href="#${specEsc(f.id)}" aria-label="Ссылка на раздел">#</a></h3>
 <p class="statline spec-statline"><strong>[${specEsc(f.levelText)}]</strong></p>
 <div class="spec-feat-body">${f.bodyHtml}</div>`;
-          if (boundary && boundary.parentNode) boundary.parentNode.insertBefore(node, boundary);
+          const point = insertionPoint(boundary);
+          if (point) point.parent.insertBefore(node, point.before);
           else article.appendChild(node);
         }
       }
@@ -322,6 +341,237 @@
             `<a href="${h.url}">${h.title}</a><p class="snippet">${h.snippet}</p>`).join("")}</div>`;
         } catch { /* статический хостинг: подсказки недоступны */ }
       }, 200);
+    });
+  }
+
+  // Увеличение изображений: клик по картинке открывает полноэкранную лупу с масштабом и перетаскиванием.
+  const entityArticle = document.querySelector("article.entity");
+  if (entityArticle) {
+    let lightbox = null;
+    let lbStage = null;
+    let lbImage = null;
+    let lbCaption = null;
+    let lbZoomLabel = null;
+    let lbTrigger = null;
+    let lbZoom = 1;
+    let lbFitZoom = 1;
+    let lbNaturalW = 0;
+    let lbNaturalH = 0;
+    let lbDrag = null;
+    let lbDragged = false;
+
+    const lbCaptionFor = (img) => {
+      const fig = img.closest("figure");
+      const figCaption = fig?.querySelector("figcaption")?.textContent?.trim();
+      if (figCaption) return figCaption;
+      if (img.closest(".entity-art")) {
+        const title = entityArticle.querySelector(".entity-head h1")?.textContent?.trim();
+        if (title) return title;
+      }
+      return img.alt?.trim() || "";
+    };
+
+    const lbApplySize = (focusX, focusY) => {
+      if (!lbImage || !lbStage || !lbNaturalW || !lbNaturalH) return;
+      const prev = lbZoom || 1;
+      lbZoom = Math.min(6, Math.max(0.05, lbZoom));
+      lbImage.style.width = `${Math.round(lbNaturalW * lbZoom)}px`;
+      lbImage.style.height = `${Math.round(lbNaturalH * lbZoom)}px`;
+      lbZoomLabel.textContent = `${Math.round(lbZoom * 100)}%`;
+      const rect = lbStage.getBoundingClientRect();
+      const ax = focusX ?? rect.left + rect.width / 2;
+      const ay = focusY ?? rect.top + rect.height / 2;
+      const relX = lbStage.scrollLeft + (ax - rect.left);
+      const relY = lbStage.scrollTop + (ay - rect.top);
+      const ratio = lbZoom / prev;
+      requestAnimationFrame(() => {
+        if (!lbStage) return;
+        if (focusX != null || focusY != null) {
+          lbStage.scrollLeft = Math.max(0, relX * ratio - (ax - rect.left));
+          lbStage.scrollTop = Math.max(0, relY * ratio - (ay - rect.top));
+        } else {
+          lbStage.scrollLeft = Math.max(0, (lbStage.scrollWidth - lbStage.clientWidth) / 2);
+          lbStage.scrollTop = Math.max(0, (lbStage.scrollHeight - lbStage.clientHeight) / 2);
+        }
+      });
+    };
+
+    const lbFit = () => {
+      if (!lbStage || !lbNaturalW || !lbNaturalH) return;
+      const rect = lbStage.getBoundingClientRect();
+      const availW = Math.max(80, rect.width - 32);
+      const availH = Math.max(80, rect.height - 32);
+      lbFitZoom = Math.min(availW / lbNaturalW, availH / lbNaturalH, 1);
+      lbZoom = lbFitZoom || 1;
+      lbApplySize();
+    };
+
+    const lbZoomBy = (factor, clientX, clientY) => {
+      lbZoom *= factor;
+      lbApplySize(clientX, clientY);
+    };
+
+    const lbClose = () => {
+      if (!lightbox) return;
+      if (typeof lightbox.close === "function") lightbox.close();
+      else {
+        lightbox.removeAttribute("open");
+        document.documentElement.classList.remove("lightbox-open");
+      }
+    };
+
+    const lbEnsure = () => {
+      if (lightbox) return;
+      lightbox = document.createElement("dialog");
+      lightbox.className = "lightbox";
+      lightbox.setAttribute("aria-label", "Просмотр изображения");
+      lightbox.innerHTML = `<div class="lightbox-inner">
+<div class="lightbox-bar">
+<button type="button" class="lightbox-btn" data-lb="out" aria-label="Уменьшить">−</button>
+<span class="lightbox-zoom" aria-live="polite">100%</span>
+<button type="button" class="lightbox-btn" data-lb="in" aria-label="Увеличить">+</button>
+<button type="button" class="lightbox-btn lightbox-fit" data-lb="fit">По размеру</button>
+<button type="button" class="lightbox-btn lightbox-fit" data-lb="actual">1:1</button>
+<button type="button" class="lightbox-btn lightbox-close" data-lb="close" aria-label="Закрыть">×</button>
+</div>
+<div class="lightbox-stage" tabindex="0"><img class="lightbox-img" alt="" decoding="async"></div>
+<p class="lightbox-caption"></p>
+</div>`;
+      document.body.appendChild(lightbox);
+      lbStage = $(".lightbox-stage", lightbox);
+      lbImage = $(".lightbox-img", lightbox);
+      lbCaption = $(".lightbox-caption", lightbox);
+      lbZoomLabel = $(".lightbox-zoom", lightbox);
+
+      lightbox.addEventListener("click", (e) => {
+        const btn = e.target.closest?.("[data-lb]");
+        if (btn) {
+          const action = btn.dataset.lb;
+          if (action === "in") lbZoomBy(1.25);
+          else if (action === "out") lbZoomBy(0.8);
+          else if (action === "fit") lbFit();
+          else if (action === "actual") { lbZoom = 1; lbApplySize(); }
+          else if (action === "close") lbClose();
+          return;
+        }
+        if (e.target === lightbox || e.target === lbStage) {
+          if (!lbDragged) lbClose();
+          return;
+        }
+      });
+      lightbox.addEventListener("cancel", (e) => { e.preventDefault(); lbClose(); });
+      lightbox.addEventListener("close", () => {
+        document.documentElement.classList.remove("lightbox-open");
+        const trigger = lbTrigger;
+        lbTrigger = null;
+        if (trigger && typeof trigger.focus === "function") trigger.focus();
+      });
+      lbImage.addEventListener("load", () => {
+        lbNaturalW = lbImage.naturalWidth || 1;
+        lbNaturalH = lbImage.naturalHeight || 1;
+        lbFit();
+      });
+      lbImage.addEventListener("error", () => {
+        if (lbCaption) {
+          lbCaption.textContent = "Не удалось загрузить изображение";
+          lbCaption.hidden = false;
+        }
+      });
+      lbImage.addEventListener("click", () => {
+        if (lbDragged) { lbDragged = false; return; }
+        if (Math.abs(lbZoom - lbFitZoom) < 0.02) { lbZoom = Math.max(1, lbFitZoom * 2); lbApplySize(); }
+        else lbFit();
+      });
+      lbStage.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        lbZoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18, e.clientX, e.clientY);
+      }, { passive: false });
+      lbStage.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        if (lbStage.scrollWidth <= lbStage.clientWidth && lbStage.scrollHeight <= lbStage.clientHeight) return;
+        lbDrag = { x: e.clientX, y: e.clientY, left: lbStage.scrollLeft, top: lbStage.scrollTop };
+        lbStage.setPointerCapture?.(e.pointerId);
+      });
+      lbStage.addEventListener("pointermove", (e) => {
+        if (!lbDrag) return;
+        const dx = e.clientX - lbDrag.x;
+        const dy = e.clientY - lbDrag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 3) lbDragged = true;
+        lbStage.scrollLeft = lbDrag.left - dx;
+        lbStage.scrollTop = lbDrag.top - dy;
+      });
+      const endDrag = () => {
+        if (!lbDrag) return;
+        lbDrag = null;
+        setTimeout(() => { lbDragged = false; }, 0);
+      };
+      lbStage.addEventListener("pointerup", endDrag);
+      lbStage.addEventListener("pointercancel", endDrag);
+      document.addEventListener("keydown", (e) => {
+        if (!lightbox.open) return;
+        if (e.key === "+" || e.key === "=") { e.preventDefault(); lbZoomBy(1.25); }
+        else if (e.key === "-" || e.key === "_") { e.preventDefault(); lbZoomBy(0.8); }
+        else if (e.key === "0") { e.preventDefault(); lbFit(); }
+        else if (e.key === "1") { e.preventDefault(); lbZoom = 1; lbApplySize(); }
+        else if (e.key === "ArrowLeft") { lbStage.scrollLeft -= 60; e.preventDefault(); }
+        else if (e.key === "ArrowRight") { lbStage.scrollLeft += 60; e.preventDefault(); }
+        else if (e.key === "ArrowUp") { lbStage.scrollTop -= 60; e.preventDefault(); }
+        else if (e.key === "ArrowDown") { lbStage.scrollTop += 60; e.preventDefault(); }
+      });
+    };
+
+    const lbOpen = (img) => {
+      lbEnsure();
+      lbTrigger = img;
+      lbNaturalW = 0;
+      lbNaturalH = 0;
+      lbZoom = 1;
+      lbFitZoom = 1;
+      lbDragged = false;
+      const cap = lbCaptionFor(img);
+      lbCaption.textContent = cap;
+      lbCaption.hidden = !cap;
+      lbImage.alt = img.alt || cap;
+      lbImage.removeAttribute("style");
+      lbImage.src = img.currentSrc || img.src;
+      document.documentElement.classList.add("lightbox-open");
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+      else lightbox.setAttribute("open", "");
+      if (lbImage.complete && lbImage.naturalWidth) {
+        lbNaturalW = lbImage.naturalWidth;
+        lbNaturalH = lbImage.naturalHeight;
+        requestAnimationFrame(lbFit);
+      }
+      requestAnimationFrame(() => {
+        const closeBtn = $(".lightbox-close", lightbox);
+        closeBtn?.focus();
+      });
+    };
+
+    const enhanceImages = () => {
+      $$("article.entity img").forEach((img) => {
+        if (img.closest(".lightbox") || img.classList.contains("thumb")) return;
+        if (!img.hasAttribute("tabindex")) img.setAttribute("tabindex", "0");
+        if (!img.hasAttribute("role")) img.setAttribute("role", "button");
+        if (!img.hasAttribute("aria-label")) img.setAttribute("aria-label", `Увеличить изображение${img.alt ? ": " + img.alt : ""}`);
+        img.classList.add("zoomable");
+      });
+    };
+    enhanceImages();
+    new MutationObserver(enhanceImages).observe(entityArticle, { childList: true, subtree: true });
+
+    document.addEventListener("click", (e) => {
+      const img = e.target.closest?.("article.entity img");
+      if (!img || img.closest(".lightbox")) return;
+      e.preventDefault();
+      lbOpen(img);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (lightbox?.open) return;
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("article.entity img")) {
+        e.preventDefault();
+        lbOpen(e.target);
+      }
     });
   }
 })();
